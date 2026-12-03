@@ -33,6 +33,8 @@ Für jeden möglichen Kaufmonat (z. B. die nächsten 5 Jahre) berechnet die App:
 
 Daraus ergeben sich der **früheste machbare Kaufmonat** und die **Zielsparsumme** für einen gewählten Monat. Förderfenster (z. B. „Z15 nur, solange Rückkehr in den Beruf > 12 Monate nach Antrag“) werden auf dem Zeitstrahl markiert.
 
+**Mehrere Objekte:** Der Zeitstrahl zeigt wahlweise ein Objekt (Umschalten zwischen Objekten) oder mehrere Objekte gleichzeitig. Beides ist eine Einstellung in der Ansicht.
+
 ## 4. Bildschirme
 
 1. **Einrichtung** (einmalig, später änderbar)
@@ -92,7 +94,11 @@ Wenn Z15 im Spiel ist, wird zusätzlich die L-Bank-Belastungstabelle geprüft (B
 
 ### 5.5 Nötiges Eigenkapital
 
-Die App sucht das kleinste Eigenkapital, bei dem alle Bedingungen erfüllt sind (Tragfähigkeit, Mindesteigenkapital der Programme, Kaufnebenkosten aus Eigenkapital). Weil der Zins vom Beleihungsauslauf und damit vom Eigenkapital abhängt, wird schrittweise gesucht statt geschlossen gerechnet. Zusätzlich zeigt eine Kurve, wie sich Rate und Zinskosten mit mehr Eigenkapital verändern.
+Für jede zulässige Förderkombination (z. B. ohne Förderung, nur Z15, KfW 308 + Z15) sucht die App das kleinste Eigenkapital, bei dem alle Bedingungen erfüllt sind (Tragfähigkeit, Mindesteigenkapital der Programme, Kaufnebenkosten aus Eigenkapital, maximale Beleihung). Weil der Zins vom Beleihungsauslauf und damit vom Eigenkapital abhängt, wird schrittweise gesucht statt geschlossen gerechnet.
+
+**Unterdeckung bis zur Rückkehr in den Beruf:** Ist die Rate vor einer bekannten Einkommenssteigerung (z. B. Ende der Elternzeit) nicht tragbar, wird die Summe der Fehlbeträge als zusätzliche Rücklage zum Eigenkapitalbedarf addiert. Das gilt bis zur letzten bekannten Einkommensänderung, höchstens 48 Monate. Danach muss die Rate in jedem Monat des Prüfzeitraums (10 Jahre) tragbar sein.
+
+**Welche Kombination ist „die beste“?** Förderung senkt nicht unbedingt das nötige Eigenkapital (Z15 verlangt mindestens 15 %), aber oft die Zinskosten erheblich. Jede Variante zeigt deshalb Eigenkapitalbedarf **und** Zinskosten der ersten 10 Jahre. Einstellbar ist, ob der Zeitstrahl nach kleinstem Eigenkapital oder geringsten Zinskosten auswählt. Varianten mit fehlenden Angaben (z. B. Steuerbescheid) werden als „unter Vorbehalt“ markiert.
 
 ### 5.6 Sparprognose
 
@@ -156,4 +162,4 @@ Fachlich (außerhalb der App zu klären, Ergebnis fließt in die Referenzdaten):
 Technisch (beim Bau zu prüfen):
 
 5. Automatisches Backup nach Google Drive über die Android-Dateiauswahl im Hintergrund zuverlässig möglich?
-6. Mehrere Objekt-Szenarien gleichzeitig auf dem Zeitstrahl oder jeweils eines?
+6. Standard für die Auswahl der besten Förderkombination: kleinstes Eigenkapital oder geringste Zinskosten?

@@ -1,0 +1,1022 @@
+{
+ "version": "2026-12-03",
+ "hinweis": "Alle Werte am 03.12.2026 an den Originalquellen geprüft, sofern nicht als Ableitung gekennzeichnet. Details: docs/recherche/2026-12-03_recherche.md",
+ "quellen": {
+  "interhyp_zinsen": {
+   "titel": "Interhyp – Aktuelle Bauzinsen",
+   "url": "https://www.interhyp.de/zinsen/",
+   "stand": "2026-11-29"
+  },
+  "fmk_zinsen": {
+   "titel": "Finanzierung mit Kopf – Aktuelle Zinsen",
+   "url": "https://finanzierung-mit-kopf.de/aktuelle-zinsen-baufinanzierung/",
+   "stand": "2026-12-03"
+  },
+  "baufivergleich_zinsen": {
+   "titel": "Baufivergleich – Aktuelle Zinsen (Modellwerte)",
+   "url": "https://baufivergleich.de/aktuelle-zinsen/",
+   "stand": "2026-11-27"
+  },
+  "bundesbank_mfi": {
+   "titel": "Bundesbank MFI-Zinsstatistik Wohnungsbaukredite",
+   "url": "https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen/mfi-zinsstatistik-bestaende-neugeschaeft--650658",
+   "stand": "2026-12-02"
+  },
+  "interhyp_hh": {
+   "titel": "Interhyp – Haushaltsrechner",
+   "url": "https://www.interhyp.de/haushaltsrechner/",
+   "stand": "2026-12-03"
+  },
+  "drklein_hh": {
+   "titel": "Dr. Klein – Haushaltsrechnung",
+   "url": "https://www.drklein.de/haushaltsrechnung.html",
+   "stand": "2026-12-03"
+  },
+  "servicehypo_hh": {
+   "titel": "Servicehypo – Haushaltsrechner",
+   "url": "https://www.servicehypo.de/rechner/haushaltsrechner/",
+   "stand": "2026-12-03"
+  },
+  "fvb_hh": {
+   "titel": "Frankfurter Volksbank – Haushaltsrechnung",
+   "url": "https://finanzsache.frankfurter-volksbank.de/bauen-wohnen/haushaltsrechnung.html",
+   "stand": "2026-12-03"
+  },
+  "vz_bw": {
+   "titel": "Verbraucherzentrale BW – Was können Sie sich leisten?",
+   "url": "https://www.verbraucherzentrale-bawue.de/wissen/geld-versicherungen/bau-und-immobilienfinanzierung/immobilienfinanzierung-so-berechnen-sie-was-sie-sich-leisten-koennen-5822",
+   "stand": "2024-11-06"
+  },
+  "kindergeld": {
+   "titel": "Familienportal – Kindergeld",
+   "url": "https://familienportal.de/bmbfsfj/themen/familie/familienleistungen/kindergeld/kindergeld-73892",
+   "stand": "2026-01-01"
+  },
+  "fa_bw_grest": {
+   "titel": "Finanzämter BW – Grunderwerbsteuer",
+   "url": "https://finanzamt-bw.fv-bwl.de/,Lde/Startseite/Service/Wann+muss+ich+Grunderwerbsteuer+zahlen+und+wie+hoch+ist+diese_",
+   "stand": "2026-12-03"
+  },
+  "finanztip_nk": {
+   "titel": "Finanztip – Nebenkosten beim Hauskauf",
+   "url": "https://www.finanztip.de/baufinanzierung/nebenkosten-hauskauf/",
+   "stand": "2026-01-09"
+  },
+  "bgb_656c": {
+   "titel": "§ 656c BGB – Maklerlohn bei Tätigkeit für beide Parteien",
+   "url": "https://www.gesetze-im-internet.de/bgb/__656c.html",
+   "stand": "2026-12-03"
+  },
+  "koalitionsvertrag_bw": {
+   "titel": "Koalitionsvertrag BW 2026–2031 (HeimVorteil, S. 103)",
+   "url": "https://www.cdu-bw.de/data/documents/2026/05/06/438-69fb12baa4a42.pdf",
+   "stand": "2026-05-09"
+  },
+  "kfw_konditionen": {
+   "titel": "KfW Konditionenanzeiger",
+   "url": "https://www.kfw-formularsammlung.de/KonditionenanzeigerINet/KonditionenAnzeiger",
+   "stand": "2026-12-03"
+  },
+  "kfw_pm_eh55": {
+   "titel": "KfW Pressemitteilung 01.12.2026 (EH55-Stopp)",
+   "url": "https://www.kfw.de/%C3%9Cber-die-KfW/Newsroom/Aktuelles/Pressemitteilungen-Details_915776.html",
+   "stand": "2026-12-01"
+  },
+  "kfw_300": {
+   "titel": "KfW 300 Merkblatt (Stand 12/2025)",
+   "url": "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005060_M_300_WEF.pdf",
+   "stand": "2025-12-01"
+  },
+  "kfw_308": {
+   "titel": "KfW 308 Merkblatt (Stand 08/2026)",
+   "url": "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005152_M_308.pdf",
+   "stand": "2026-08-03"
+  },
+  "kfw_124": {
+   "titel": "KfW 124 Merkblatt (Stand 06/2023)",
+   "url": "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000003622_M_124_134.pdf",
+   "stand": "2023-06-01"
+  },
+  "kfw_297": {
+   "titel": "KfW 297/298 Merkblatt (Stand 07/2026)",
+   "url": "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005051_M_297_298.pdf",
+   "stand": "2026-07-30"
+  },
+  "lbank_z15": {
+   "titel": "L-Bank Z15-Darlehen (Produktseite, Merkblatt 10/2026)",
+   "url": "https://www.l-bank.de/produkte/wohnimmobilien/eigentumsfinanzierung-bw-z-15-darlehen.html",
+   "stand": "2026-10-26"
+  },
+  "lbank_konditionen": {
+   "titel": "L-Bank Konditionen Eigentum",
+   "url": "https://www.l-bank.de/download/version/d1992237-d9e0-41ca-8ed8-193d8301acbe/wi-konditionen_eigentum27112026_27-11-2026.pdf",
+   "stand": "2026-11-27"
+  },
+  "lbank_belastung": {
+   "titel": "L-Bank Belastungstabelle 2026",
+   "url": "https://www.l-bank.de/download/version/ca333d60-af3f-4c9f-8630-7e9df438613f/belastungstabelle-eigentumsfoerderung-2026_01-01-2026.pdf",
+   "stand": "2026-01-01"
+  },
+  "mlw_einkommensgrenzen": {
+   "titel": "MLW Erlass Einkommensgrenzen (Anlage, 01.12.2025)",
+   "url": "https://mlw.baden-wuerttemberg.de/fileadmin/redaktion/m-mlw/intern/Dateien/03_Bauen-Wohnen/Wohnungsbau/Wohnraumfoerderung/2025_12_VwV-Wohnungsbau_BW_2022_Anlage_zum_Erlass_vom_01.12.2025_ge.pdf",
+   "stand": "2026-01-01"
+  },
+  "mlw_baukosten": {
+   "titel": "MLW Erlass Änderung Baukosten (16.01.2026)",
+   "url": "https://mlw.baden-wuerttemberg.de/fileadmin/redaktion/m-mlw/intern/Dateien/03_Bauen-Wohnen/Wohnungsbau/Wohnraumfoerderung/2026_01_16_VwV-Wohnungsbau_BW_2022___Erlass_Aenderung_Baukosten.pdf",
+   "stand": "2026-01-16"
+  },
+  "lbank_wmk": {
+   "titel": "L-Bank Wohnen mit Kind",
+   "url": "https://www.l-bank.de/produkte/wirtschaftsfoerderung/wohnen-mit-kind.html",
+   "stand": "2026-11-17"
+  },
+  "lbv_a13": {
+   "titel": "LBV Besoldungstabelle ab 01.04.2026",
+   "url": "https://lbv.landbw.de/documents/d/guest/3_besoldungstabelle-ab-01-04-2026",
+   "stand": "2026-07-01"
+  },
+  "lbv_fz": {
+   "titel": "LBV Familienzuschlag ab 01.04.2026",
+   "url": "https://lbv.landbw.de/documents/d/guest/3_familienzuschlag-fur-beamte-im-aktiven-dienst-ab-01-04-2026",
+   "stand": "2026-04-01"
+  },
+  "estg": {
+   "titel": "EStG/InvStG – Abgeltungsteuer, Teilfreistellung, Pauschbeträge",
+   "url": "https://www.gesetze-im-internet.de/estg/",
+   "stand": "2026-12-03"
+  }
+ },
+ "kaufnebenkosten": {
+  "grunderwerbsteuer": 0.05,
+  "notarGrundbuch": 0.02,
+  "makler": 0.0357,
+  "quellen": [
+   "fa_bw_grest",
+   "finanztip_nk",
+   "bgb_656c"
+  ]
+ },
+ "bauzinsen": {
+  "hinweis": "Effektivzinsen nach Beleihungsauslauf (Darlehen / Kaufpreis). Spalten ≤70 %, 80 %, 90 %: Interhyp. 100 %: Interhyp-90-%-Wert + Differenz 90→100 % aus Finanzierung mit Kopf (Ableitung). 110 %: 100 %-Wert + 0,50 PP aus Baufivergleich-Modell (Ableitung).",
+  "beleihungsStufen": [
+   0.7,
+   0.8,
+   0.9,
+   1.0,
+   1.1
+  ],
+  "zinsbindungen": [
+   {
+    "jahre": 5,
+    "effektivzins": [
+     0.0417,
+     0.0418,
+     0.0448,
+     0.0467,
+     0.0517
+    ]
+   },
+   {
+    "jahre": 10,
+    "effektivzins": [
+     0.0405,
+     0.0415,
+     0.0437,
+     0.046,
+     0.051
+    ]
+   },
+   {
+    "jahre": 15,
+    "effektivzins": [
+     0.0426,
+     0.0435,
+     0.0457,
+     0.0464,
+     0.0514
+    ]
+   },
+   {
+    "jahre": 20,
+    "effektivzins": [
+     0.0427,
+     0.0433,
+     0.0455,
+     0.0457,
+     0.0507
+    ]
+   }
+  ],
+  "quellen": [
+   "interhyp_zinsen",
+   "fmk_zinsen",
+   "baufivergleich_zinsen",
+   "bundesbank_mfi"
+  ]
+ },
+ "haushaltsrechnung": {
+  "vermittler": {
+   "erstePerson": 700,
+   "weiterePerson": 300,
+   "kfzProFahrzeug": 250,
+   "quellen": [
+    "interhyp_hh",
+    "drklein_hh"
+   ]
+  },
+  "vorsichtig": {
+   "erstePerson": 1050,
+   "partner": 450,
+   "kind": 300,
+   "kfzProFahrzeug": 250,
+   "quellen": [
+    "servicehypo_hh"
+   ]
+  },
+  "einkommensabhaengig": {
+   "baender": [
+    {
+     "nettoBis": 3999.99,
+     "paar": 1200,
+     "ersteKind": 425,
+     "weiteresKind": 375
+    },
+    {
+     "nettoBis": 7499.99,
+     "paar": 1550,
+     "ersteKind": 550,
+     "weiteresKind": 480
+    },
+    {
+     "nettoBis": 9999.99,
+     "paar": 1900,
+     "ersteKind": 680,
+     "weiteresKind": 600
+    },
+    {
+     "nettoBis": null,
+     "paar": 2400,
+     "ersteKind": 850,
+     "weiteresKind": 750
+    }
+   ],
+   "einzelpersonAnteil": 0.6,
+   "kfzProFahrzeug": 350,
+   "bewirtschaftungMinProQm": 4.0,
+   "hinweis": "Einzelpersonen-Anteil ist eine Ableitung (Quelle nennt nur Paar-Werte).",
+   "quellen": [
+    "fvb_hh"
+   ]
+  },
+  "bewirtschaftungProQmMonat": {
+   "neubau": 2.5,
+   "bestand": 3.0,
+   "altbau": 3.5,
+   "quellen": [
+    "servicehypo_hh"
+   ]
+  },
+  "altbauAbBaujahrVor": 1980,
+  "reserveAnteil": 0.1,
+  "reserveQuellen": [
+   "vz_bw",
+   "fvb_hh"
+  ],
+  "kindergeldMonat": 259,
+  "kindergeldBisAlter": 18,
+  "kindergeldQuellen": [
+   "kindergeld"
+  ]
+ },
+ "steuer": {
+  "abgeltungsteuer": 0.25,
+  "soli": 0.055,
+  "teilfreistellungAktienfonds": 0.3,
+  "sparerPauschbetragPaar": 2000,
+  "werbungskostenPauschaleJahr": 1230,
+  "quellen": [
+   "estg"
+  ]
+ },
+ "kfw": {
+  "p300": {
+   "einkommensgrenzeBasis": 90000,
+   "einkommensgrenzeJeWeiteresKind": 10000,
+   "hoechstbetrag": [
+    {
+     "kinderBis": 2,
+     "betrag": 170000,
+     "betragQng": 220000
+    },
+    {
+     "kinderBis": 4,
+     "betrag": 200000,
+     "betragQng": 250000
+    },
+    {
+     "kinderBis": 99,
+     "betrag": 220000,
+     "betragQng": 270000
+    }
+   ],
+   "varianten": [
+    {
+     "laufzeitJahre": 35,
+     "tilgungsfreiJahre": 5,
+     "bindungJahre": 10,
+     "sollzins": 0.0078,
+     "effektivzins": 0.0078
+    },
+    {
+     "laufzeitJahre": 25,
+     "tilgungsfreiJahre": 3,
+     "bindungJahre": 10,
+     "sollzins": 0.0051,
+     "effektivzins": 0.0051
+    },
+    {
+     "laufzeitJahre": 10,
+     "tilgungsfreiJahre": 2,
+     "bindungJahre": 10,
+     "sollzins": 0.0001,
+     "effektivzins": 0.0001
+    }
+   ],
+   "quellen": [
+    "kfw_300",
+    "kfw_konditionen",
+    "kfw_pm_eh55"
+   ]
+  },
+  "p308": {
+   "einkommensgrenzeBasis": 90000,
+   "einkommensgrenzeJeWeiteresKind": 10000,
+   "hoechstbetrag": [
+    {
+     "kinderBis": 1,
+     "betrag": 140000,
+     "betragQng": 140000
+    },
+    {
+     "kinderBis": 2,
+     "betrag": 160000,
+     "betragQng": 160000
+    },
+    {
+     "kinderBis": 99,
+     "betrag": 180000,
+     "betragQng": 180000
+    }
+   ],
+   "energieklassen": [
+    "F",
+    "G",
+    "H"
+   ],
+   "sanierungFristMonate": 54,
+   "varianten": [
+    {
+     "laufzeitJahre": 35,
+     "tilgungsfreiJahre": 5,
+     "bindungJahre": 10,
+     "sollzins": 0.0078,
+     "effektivzins": 0.0078
+    },
+    {
+     "laufzeitJahre": 25,
+     "tilgungsfreiJahre": 3,
+     "bindungJahre": 10,
+     "sollzins": 0.0051,
+     "effektivzins": 0.0051
+    },
+    {
+     "laufzeitJahre": 10,
+     "tilgungsfreiJahre": 2,
+     "bindungJahre": 10,
+     "sollzins": 0.0001,
+     "effektivzins": 0.0001
+    }
+   ],
+   "quellen": [
+    "kfw_308",
+    "kfw_konditionen"
+   ]
+  },
+  "p297": {
+   "hoechstbetrag": 100000,
+   "hoechstbetragQng": 150000,
+   "varianten": [
+    {
+     "laufzeitJahre": 35,
+     "tilgungsfreiJahre": 5,
+     "bindungJahre": 10,
+     "sollzins": 0.0279,
+     "effektivzins": 0.0283
+    },
+    {
+     "laufzeitJahre": 25,
+     "tilgungsfreiJahre": 3,
+     "bindungJahre": 10,
+     "sollzins": 0.0267,
+     "effektivzins": 0.027
+    }
+   ],
+   "quellen": [
+    "kfw_297",
+    "kfw_konditionen",
+    "kfw_pm_eh55"
+   ]
+  },
+  "p124": {
+   "hoechstbetrag": 100000,
+   "varianten": [
+    {
+     "laufzeitJahre": 35,
+     "tilgungsfreiJahre": 5,
+     "bindungJahre": 10,
+     "sollzins": 0.044,
+     "effektivzins": 0.0449
+    },
+    {
+     "laufzeitJahre": 25,
+     "tilgungsfreiJahre": 3,
+     "bindungJahre": 10,
+     "sollzins": 0.0439,
+     "effektivzins": 0.0448
+    }
+   ],
+   "quellen": [
+    "kfw_124",
+    "kfw_konditionen"
+   ]
+  }
+ },
+ "lbank": {
+  "z15": {
+   "sollzins": 0.01,
+   "effektivzins": 0.0193,
+   "bindungJahre": 15,
+   "tilgung": 0.0225,
+   "tilgungsfreiMonate": 24,
+   "hoechstbetragSockel": 239500,
+   "hoechstbetragNachKindern": [
+    292000,
+    344500,
+    384000,
+    412500,
+    431000
+   ],
+   "hoechstbetragJeWeiteresKind": 17000,
+   "einkommensgrenzeBis2Personen": 71000,
+   "einkommensgrenzeJeWeiterePerson": 9500,
+   "eigenkapitalMinAnteil": 0.15,
+   "echtesEigenkapitalMinAnteil": 0.085,
+   "vermoegenMaxAnteil": 0.5,
+   "wohnflaecheMin4Personen": 90,
+   "wohnflaecheMax4Personen": 160,
+   "wohnflaecheMaxJeWeiterePerson": 15,
+   "quellen": [
+    "lbank_z15",
+    "lbank_konditionen",
+    "mlw_einkommensgrenzen",
+    "mlw_baukosten"
+   ]
+  },
+  "z20": {
+   "sollzins": 0.01,
+   "effektivzins": 0.0154,
+   "bindungJahre": 20,
+   "zusatzbetrag": 50000,
+   "tilgungszuschuss": 4000,
+   "quellen": [
+    "lbank_konditionen"
+   ]
+  },
+  "wohnenMitKind": {
+   "minBetrag": 15000,
+   "maxBetrag": 100000,
+   "einkommensgrenzeFamilie": 200000,
+   "varianten": [
+    {
+     "laufzeitJahre": 25,
+     "tilgungsfreiJahre": 1,
+     "bindungJahre": 10,
+     "sollzins": 0.0437,
+     "effektivzins": 0.0446
+    }
+   ],
+   "quellen": [
+    "lbank_wmk"
+   ]
+  },
+  "belastung": {
+   "beamtenZuschlag": 0.15,
+   "abzugJeWeiterePersonUeber6": 200,
+   "zuschlagJe100UeberTabelle": 50,
+   "bewirtschaftungProQmJahr": {
+    "bestand": 64,
+    "neubau": 54,
+    "energiesparhaus": 47
+   },
+   "fiktiveAnnuitaetKurzeBindung": 0.07,
+   "mindestBindungJahre": 8,
+   "tabelle": {
+    "bruttoBis": [
+     1000,
+     1100,
+     1200,
+     1300,
+     1400,
+     1500,
+     1600,
+     1700,
+     1800,
+     1900,
+     2000,
+     2100,
+     2200,
+     2300,
+     2400,
+     2500,
+     2600,
+     2700,
+     2800,
+     2900,
+     3000,
+     3100,
+     3200,
+     3300,
+     3400,
+     3500,
+     3600,
+     3700,
+     3800,
+     3900,
+     4000,
+     4100,
+     4200,
+     4300,
+     4400,
+     4500,
+     4600,
+     4700,
+     4800,
+     4900,
+     5000,
+     5100,
+     5200,
+     5300,
+     5400,
+     5500,
+     5600,
+     5700,
+     5800,
+     5900,
+     6000
+    ],
+    "werte": [
+     [
+      0,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      20,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      60,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      100,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      140,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      150,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      220,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      280,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      350,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      410,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      470,
+      30,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      530,
+      70,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      580,
+      130,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      640,
+      190,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      690,
+      250,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      740,
+      310,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      790,
+      380,
+      20,
+      null,
+      null,
+      null
+     ],
+     [
+      840,
+      450,
+      100,
+      null,
+      null,
+      null
+     ],
+     [
+      890,
+      520,
+      180,
+      null,
+      null,
+      null
+     ],
+     [
+      940,
+      580,
+      250,
+      null,
+      null,
+      null
+     ],
+     [
+      990,
+      640,
+      320,
+      null,
+      null,
+      null
+     ],
+     [
+      1040,
+      690,
+      380,
+      null,
+      null,
+      null
+     ],
+     [
+      1090,
+      740,
+      450,
+      null,
+      null,
+      null
+     ],
+     [
+      1140,
+      790,
+      510,
+      30,
+      null,
+      null
+     ],
+     [
+      1190,
+      840,
+      560,
+      90,
+      null,
+      null
+     ],
+     [
+      1240,
+      890,
+      610,
+      160,
+      null,
+      null
+     ],
+     [
+      1280,
+      930,
+      660,
+      220,
+      null,
+      null
+     ],
+     [
+      1330,
+      980,
+      710,
+      280,
+      null,
+      null
+     ],
+     [
+      1380,
+      1030,
+      760,
+      340,
+      null,
+      null
+     ],
+     [
+      1430,
+      1070,
+      810,
+      390,
+      null,
+      null
+     ],
+     [
+      1470,
+      1120,
+      850,
+      440,
+      null,
+      null
+     ],
+     [
+      1520,
+      1170,
+      900,
+      480,
+      40,
+      null
+     ],
+     [
+      1570,
+      1210,
+      940,
+      530,
+      100,
+      null
+     ],
+     [
+      1610,
+      1260,
+      990,
+      570,
+      160,
+      null
+     ],
+     [
+      1660,
+      1300,
+      1030,
+      620,
+      220,
+      null
+     ],
+     [
+      1710,
+      1350,
+      1080,
+      660,
+      260,
+      null
+     ],
+     [
+      1750,
+      1390,
+      1120,
+      700,
+      300,
+      null
+     ],
+     [
+      1800,
+      1440,
+      1170,
+      750,
+      340,
+      null
+     ],
+     [
+      1840,
+      1480,
+      1210,
+      790,
+      380,
+      null
+     ],
+     [
+      1890,
+      1530,
+      1260,
+      830,
+      420,
+      30
+     ],
+     [
+      1930,
+      1570,
+      1300,
+      880,
+      470,
+      80
+     ],
+     [
+      1980,
+      1610,
+      1350,
+      920,
+      510,
+      120
+     ],
+     [
+      2020,
+      1660,
+      1390,
+      960,
+      550,
+      160
+     ],
+     [
+      2060,
+      1700,
+      1440,
+      1010,
+      590,
+      200
+     ],
+     [
+      2110,
+      1750,
+      1480,
+      1050,
+      630,
+      230
+     ],
+     [
+      2150,
+      1790,
+      1520,
+      1090,
+      670,
+      270
+     ],
+     [
+      2190,
+      1830,
+      1570,
+      1130,
+      710,
+      310
+     ],
+     [
+      2240,
+      1880,
+      1610,
+      1170,
+      760,
+      350
+     ],
+     [
+      2280,
+      1920,
+      1660,
+      1220,
+      800,
+      390
+     ],
+     [
+      2320,
+      1960,
+      1700,
+      1260,
+      840,
+      430
+     ],
+     [
+      2370,
+      2010,
+      1750,
+      1300,
+      880,
+      470
+     ]
+    ]
+   },
+   "quellen": [
+    "lbank_belastung",
+    "lbank_z15"
+   ]
+  }
+ },
+ "besoldungA13": {
+  "grundgehalt": {
+   "3": 5332.12,
+   "4": 5557.55,
+   "5": 5783.02,
+   "6": 5933.32,
+   "7": 6083.6,
+   "8": 6233.9,
+   "9": 6384.24,
+   "10": 6534.5
+  },
+  "strukturzulage": 118.6,
+  "familienzuschlagVerheiratet": 180.46,
+  "familienzuschlagJeKind": 157.78,
+  "erhoehungErstesKind": 28.41,
+  "erhoehungZweitesKindNachStufe": {
+   "3": 113.25,
+   "4": 70.74,
+   "5": 28.22
+  },
+  "gueltigAb": "2026-04-01",
+  "quellen": [
+   "lbv_a13",
+   "lbv_fz"
+  ]
+ }
+}
