@@ -98,7 +98,7 @@ Für jede zulässige Förderkombination (z. B. ohne Förderung, nur Z15, KfW 308
 
 **Unterdeckung bis zur Rückkehr in den Beruf:** Ist die Rate vor einer bekannten Einkommenssteigerung (z. B. Ende der Elternzeit) nicht tragbar, wird die Summe der Fehlbeträge als zusätzliche Rücklage zum Eigenkapitalbedarf addiert. Das gilt bis zur letzten bekannten Einkommensänderung, höchstens 48 Monate. Danach muss die Rate in jedem Monat des Prüfzeitraums (10 Jahre) tragbar sein.
 
-**Welche Kombination ist „die beste“?** Förderung senkt nicht unbedingt das nötige Eigenkapital (Z15 verlangt mindestens 15 %), aber oft die Zinskosten erheblich. Jede Variante zeigt deshalb Eigenkapitalbedarf **und** Zinskosten der ersten 10 Jahre. Einstellbar ist, ob der Zeitstrahl nach kleinstem Eigenkapital oder geringsten Zinskosten auswählt. Varianten mit fehlenden Angaben (z. B. Steuerbescheid) werden als „unter Vorbehalt“ markiert.
+**Welche Kombination ist „die beste“?** Förderung senkt nicht unbedingt das nötige Eigenkapital (Z15 verlangt mindestens 15 %), aber oft die Zinskosten erheblich. Jede Variante zeigt deshalb Eigenkapitalbedarf **und** Zinskosten der ersten 10 Jahre. Einstellbar ist, ob der Zeitstrahl nach kleinstem Eigenkapital oder geringsten Zinskosten auswählt; Standard sind geringste Zinskosten. Varianten mit fehlenden Angaben (z. B. Steuerbescheid) werden als „unter Vorbehalt“ markiert.
 
 ### 5.6 Sparprognose
 
@@ -142,8 +142,8 @@ Grundlage ist `docs/recherche/2026-12-03_recherche.md`.
 
 ## 8. Umsetzung in Etappen
 
-1. **Rechenkern**: Gesamtkosten, Förderprüfung, Finanzierungsaufbau, Tragfähigkeit, Eigenkapitalsuche, Sparprognose; Referenzdaten-Datei; Tests
-2. **App-Grundgerüst**: Einrichtung, Übersicht, Objekt-Szenario, lokale Speicherung
+1. **Rechenkern** (erledigt): Gesamtkosten, Förderprüfung, Finanzierungsaufbau, Tragfähigkeit, Eigenkapitalsuche, Sparprognose; Referenzdaten-Datei; Tests
+2. **App-Grundgerüst** (erledigt): Haushalt, Objekte, Konten, Annahmen mit Quellen, Übersicht mit Zielsparsumme und Förderprüfung, lokale Speicherung
 3. **Zeitstrahl und Finanzierungsdetail**
 4. **Kontostände, Plan/Ist-Diagramm**
 5. **Firestore-Synchronisation mit Verschlüsselung, Backup**
@@ -162,4 +162,3 @@ Fachlich (außerhalb der App zu klären, Ergebnis fließt in die Referenzdaten):
 Technisch (beim Bau zu prüfen):
 
 5. Automatisches Backup nach Google Drive über die Android-Dateiauswahl im Hintergrund zuverlässig möglich?
-6. Standard für die Auswahl der besten Förderkombination: kleinstes Eigenkapital oder geringste Zinskosten?

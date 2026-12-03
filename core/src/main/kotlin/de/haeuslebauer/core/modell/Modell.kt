@@ -170,7 +170,7 @@ data class Annahmen(
     /** L-Bank-Tragfähigkeit: Einkommen nach Rückkehr aus Elternzeit innerhalb der Überbrückungszeit anrechnen (Richtlinie 1.7.1). */
     val lbankRueckkehrAnrechnen: Boolean = true,
     /** Nach welchem Kriterium die beste Förderkombination gewählt wird. */
-    val optimierung: Optimierung = Optimierung.MIN_EIGENKAPITAL,
+    val optimierung: Optimierung = Optimierung.MIN_ZINSKOSTEN,
     /** Zeitraum für den Zinskostenvergleich der Varianten. */
     val zinskostenJahre: Int = 10,
     val kaufpreisFaktor: Double = 1.0,

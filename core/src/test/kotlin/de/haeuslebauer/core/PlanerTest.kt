@@ -66,10 +66,11 @@ class PlanerTest {
     }
 
     @Test
-    fun `Optimierung waehlt nach Kriterium`() {
+    fun `Optimierung waehlt nach Kriterium, Standard sind geringste Zinskosten`() {
+        assertEquals(de.haeuslebauer.core.modell.Optimierung.MIN_ZINSKOSTEN, de.haeuslebauer.core.modell.Annahmen().optimierung)
         val haushalt = Beispiel.haushalt(rueckkehr = YearMonth.of(2029, 6))
         val kauf = YearMonth.of(2027, 9)
-        val minEk = Planer(haushalt, ref, annahmen).werte(Beispiel.bestand, kauf, null)
+        val minEk = Planer(haushalt, ref, annahmen.copy(optimierung = de.haeuslebauer.core.modell.Optimierung.MIN_EIGENKAPITAL)).werte(Beispiel.bestand, kauf, null)
         val minZins = Planer(haushalt, ref, annahmen.copy(optimierung = de.haeuslebauer.core.modell.Optimierung.MIN_ZINSKOSTEN)).werte(Beispiel.bestand, kauf, null)
         val machbar = minEk.varianten.filter { it.machbar && !it.unterVorbehalt }
         assertEquals(machbar.minOf { it.benoetigt }, minEk.beste!!.benoetigt)
