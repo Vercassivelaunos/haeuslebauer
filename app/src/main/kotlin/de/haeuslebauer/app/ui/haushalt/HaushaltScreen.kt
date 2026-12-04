@@ -109,7 +109,7 @@ fun HaushaltScreen(vm: AppViewModel) {
         }
 
         Abschnitt("Laufende Ausgaben", untertitel = "Ergänzt die Pauschalen der Bank in der Haushaltsrechnung.") {
-            BetragFeld("Private Krankenversicherung (Haushalt, nach Beihilfe)", h.pkvMonat, { v -> setze { it.copy(pkvMonat = v) } }, hinweis = "pro Monat")
+            BetragFeld("Private Kranken- und Pflegeversicherung (Beiträge Haushalt)", h.pkvMonat, { v -> setze { it.copy(pkvMonat = v) } }, hinweis = "pro Monat")
             GanzzahlFeld("Fahrzeuge", h.fahrzeuge, { v -> setze { it.copy(fahrzeuge = v.coerceAtLeast(0)) } })
             BetragFeld("Sonstige Raten und Verpflichtungen", h.sonstigeRatenMonat, { v -> setze { it.copy(sonstigeRatenMonat = v) } }, hinweis = "pro Monat, z. B. Leasing oder Kredite")
         }
@@ -174,7 +174,7 @@ private fun PhaseDialog(ref: Referenz, h: Haushalt, person: Int, index: Int, abb
             BetragFeld("Brutto pro Monat", ph.bruttoMonat, { ph = ph.copy(bruttoMonat = it) }, hinweis = "inkl. Zulagen und Familienzuschlag, ohne Kindergeld")
         }
         if (ph.beamter) {
-            TextButton(onClick = { hilfeOffen = !hilfeOffen }) { Text(if (hilfeOffen) "A13-Hilfe schließen" else "A13-Hilfe (Baden-Württemberg)") }
+            TextButton(onClick = { hilfeOffen = !hilfeOffen }) { Text(if (hilfeOffen) "Tabellenrechner schließen" else "Brutto aus Besoldungstabelle A13 (BW) berechnen") }
             if (hilfeOffen) A13Hilfe(ref, h.kinder.size) { brutto -> ph = ph.copy(bruttoMonat = brutto); bruttoVersion++; hilfeOffen = false }
         }
         BetragFeld("Netto pro Monat", ph.nettoMonat, { ph = ph.copy(nettoMonat = it) },
