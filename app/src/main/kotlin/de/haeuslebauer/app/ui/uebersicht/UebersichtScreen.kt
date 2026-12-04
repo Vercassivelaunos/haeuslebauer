@@ -40,7 +40,10 @@ import de.haeuslebauer.app.ui.LocalAmpel
 import de.haeuslebauer.app.ui.MonatFeld
 import de.haeuslebauer.core.format.Zahlen
 import de.haeuslebauer.core.modell.Optimierung
+import de.haeuslebauer.core.modell.AppDaten
+import de.haeuslebauer.core.rechnen.Einkommen
 import de.haeuslebauer.core.rechnen.Foerderergebnis
+import de.haeuslebauer.core.rechnen.Haushaltsrechnung
 import de.haeuslebauer.core.rechnen.Machbarkeit
 import de.haeuslebauer.core.rechnen.Pruefstatus
 import de.haeuslebauer.core.rechnen.Variante
@@ -65,7 +68,9 @@ fun UebersichtScreen(vm: AppViewModel, zuHaushalt: () -> Unit, zuObjekte: () -> 
                 if (daten.objekte.size > 1) {
                     ChipAuswahl(daten.objekte, b.uebersicht.objekt, { it.name }) { o -> vm.aendern { it.copy(aktivesObjektId = o.id) } }
                 }
+                NettoFehlt(daten, zuHaushalt)
                 Ergebnis(vm, b.uebersicht, daten.annahmen.optimierung)
+                HaushaltsrechnungKarte(vm, daten, b.uebersicht)
                 if (daten.konten.isEmpty()) {
                     Abschnitt("Noch keine Konten erfasst") {
                         Hinweis("Ohne Kontostände rechnet die App mit 0 € Ersparnis.")
@@ -160,7 +165,7 @@ private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) 
         }
     }
 
-    p.variante?.let { VarianteKarte(it, titel = "Gewählte Finanzierung", untertitel = if (optimierung == Optimierung.MIN_ZINSKOSTEN) "Variante mit den geringsten Zinskosten" else "Variante mit dem geringsten Eigenkapital") }
+    p.variante?.let { VarianteKarte(it, titel = "Gewählte Finanzierung", untertitel = if (optimierung == Optimierung.MIN_ZINSKOSTEN) "Von den bezahlbaren Varianten die mit den geringsten Zinskosten" else "Variante mit dem geringsten Eigenkapital") }
 
     val andere = p.auswertung.varianten.filter { it != p.variante }
     if (andere.isNotEmpty()) {
@@ -207,6 +212,58 @@ private fun VarianteKarte(v: Variante, titel: String, untertitel: String) {
             if (it < 0) Text("Nach Ende der Zinsbindung wäre die Rate beim angenommenen Anschlusszins um ${Zahlen.euro(-it)} pro Monat zu hoch.", color = LocalAmpel.current.knapp)
         }
         v.gruende.forEach { Hinweis(it) }
+        if (v.finanzierung?.darlehen?.isEmpty() == true) {
+            Text("Kein Kredit tragbar: Die App findet keinen Darlehensbetrag, den die Haushaltsrechnung trägt. Der Kauf ginge nur komplett aus Eigenkapital.",
+                color = LocalAmpel.current.schlecht)
+        }
+        Engpass(v)
+    }
+}
+
+@Composable
+private fun Engpass(v: Variante) {
+    if (v.engpass.isEmpty()) return
+    Text("Warum nicht weniger Eigenkapital?", style = MaterialTheme.typography.labelLarge)
+    v.engpass.forEach { Hinweis("• $it") }
+}
+
+/** Warnung, wenn eine Einkommensphase Brutto, aber kein Netto hat – dann ist keine Kreditrate tragbar. */
+@Composable
+private fun NettoFehlt(daten: AppDaten, zuHaushalt: () -> Unit) {
+    val fehlend = daten.haushalt.personen.flatMap { p -> p.einkommen.filter { it.bruttoMonat > 0 && it.nettoMonat <= 0 }.map { p.name to it } }
+    if (fehlend.isEmpty()) return
+    Abschnitt("Netto fehlt") {
+        fehlend.forEach { (name, ph) -> Text("$name ab ${Zahlen.monat(ph.ab)}: Brutto ${Zahlen.euro(ph.bruttoMonat)}, Netto 0 €", color = LocalAmpel.current.schlecht) }
+        Hinweis("Die Haushaltsrechnung der Bank rechnet mit dem Netto. Ohne Netto ist keine Kreditrate tragbar.")
+        OutlinedButton(onClick = zuHaushalt) { Text("Zum Haushalt") }
+    }
+}
+
+/** Haushaltsrechnung im Kaufmonat und im engsten Monat der Tragfähigkeitsprüfung. */
+@Composable
+private fun HaushaltsrechnungKarte(vm: AppViewModel, daten: AppDaten, u: Uebersicht) {
+    val hr = Haushaltsrechnung(daten.haushalt, u.objekt, vm.referenz, daten.annahmen.bankVariante)
+    val ek = Einkommen(daten.haushalt, vm.referenz)
+    val monat = u.punkt.kaufmonat
+    val reserve = vm.referenz.haushaltsrechnung.reserveAnteil
+    Abschnitt("Haushaltsrechnung im ${Zahlen.monat(monat)}", untertitel = "So rechnet die Bank; daraus ergibt sich die tragbare Rate.") {
+        Zeile("Netto", Zahlen.euro(ek.nettoMonat(monat)))
+        Zeile("Kindergeld", Zahlen.euro(ek.kindergeldMonat(monat)))
+        Zeile("Lebenshaltung (Pauschale)", "− " + Zahlen.euro(hr.lebenshaltung(monat)))
+        Zeile("Bewirtschaftung (${u.objekt.wohnflaeche.toInt()} m²)", "− " + Zahlen.euro(hr.bewirtschaftung()))
+        if (daten.haushalt.pkvMonat > 0) Zeile("Private Krankenversicherung", "− " + Zahlen.euro(daten.haushalt.pkvMonat))
+        if (hr.kfz() > 0) Zeile("Fahrzeuge", "− " + Zahlen.euro(hr.kfz()))
+        if (daten.haushalt.sonstigeRatenMonat > 0) Zeile("Sonstige Raten", "− " + Zahlen.euro(daten.haushalt.sonstigeRatenMonat))
+        val ueberschuss = hr.ueberschuss(monat)
+        Zeile("Überschuss", Zahlen.euro(ueberschuss))
+        if (ueberschuss > 0) Zeile("Reserve ${Zahlen.prozent(reserve, 0)}", "− " + Zahlen.euro(ueberschuss * reserve))
+        Zeile("Tragbare Rate", Zahlen.euro(hr.tragbareRate(monat)), fett = true)
+        u.punkt.variante?.tragfaehigkeit?.schlechtesterMonat?.let { m ->
+            if (m.monat != monat) {
+                HorizontalDivider()
+                Hinweis("Engster Monat im Prüfzeitraum: ${Zahlen.monat(m.monat)} mit tragbarer Rate ${Zahlen.euro(m.tragbar)} bei einer Rate von ${Zahlen.euro(m.rate)}.")
+            }
+        }
     }
 }
 
@@ -223,6 +280,7 @@ private fun VarianteKurz(v: Variante) {
         if (offen) {
             v.finanzierung?.darlehen?.forEach { d -> Hinweis("${d.name}: ${Zahlen.euro(d.betrag)} zu ${Zahlen.prozent(d.sollzins)}") }
             v.gruende.forEach { Hinweis(it) }
+            Engpass(v)
         }
     }
 }

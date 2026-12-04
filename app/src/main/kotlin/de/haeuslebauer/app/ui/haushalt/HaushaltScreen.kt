@@ -80,6 +80,7 @@ fun HaushaltScreen(vm: AppViewModel) {
                     Column(Modifier.fillMaxWidth().clickable { dialog = Dialog.Phase(pi, idx) }.padding(vertical = 4.dp)) {
                         Text("ab ${Zahlen.monat(ph.ab)}${if (ph.bezeichnung.isNotBlank()) " · ${ph.bezeichnung}" else ""}", style = MaterialTheme.typography.bodyMedium)
                         Hinweis("Brutto ${Zahlen.euro(ph.bruttoMonat)} · Netto ${Zahlen.euro(ph.nettoMonat)} · ${if (ph.beamter) "Beamtin/Beamter" else "angestellt"}")
+                        if (ph.bruttoMonat > 0 && ph.nettoMonat <= 0) Text("Netto fehlt", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 TextButton(onClick = { dialog = Dialog.Phase(pi, -1) }) { Text("+ Einkommensphase") }
@@ -176,7 +177,9 @@ private fun PhaseDialog(ref: Referenz, h: Haushalt, person: Int, index: Int, abb
             TextButton(onClick = { hilfeOffen = !hilfeOffen }) { Text(if (hilfeOffen) "A13-Hilfe schließen" else "A13-Hilfe (Baden-Württemberg)") }
             if (hilfeOffen) A13Hilfe(ref, h.kinder.size) { brutto -> ph = ph.copy(bruttoMonat = brutto); bruttoVersion++; hilfeOffen = false }
         }
-        BetragFeld("Netto pro Monat", ph.nettoMonat, { ph = ph.copy(nettoMonat = it) }, hinweis = "vor Abzug der PKV, laut Bezügemitteilung")
+        BetragFeld("Netto pro Monat", ph.nettoMonat, { ph = ph.copy(nettoMonat = it) },
+            hinweis = if (ph.bruttoMonat > 0 && ph.nettoMonat <= 0) "Bitte eintragen: Die Bank rechnet mit dem Netto (vor Abzug der PKV, laut Bezügemitteilung)"
+            else "vor Abzug der PKV, laut Bezügemitteilung")
         SchalterZeile("Eigene Werbungskosten", wkEigen, { wkEigen = it }, hinweis = "sonst Arbeitnehmer-Pauschbetrag")
         if (wkEigen) BetragFeld("Werbungskosten pro Jahr", ph.werbungskostenJahr ?: 0.0, { ph = ph.copy(werbungskostenJahr = it) })
     }

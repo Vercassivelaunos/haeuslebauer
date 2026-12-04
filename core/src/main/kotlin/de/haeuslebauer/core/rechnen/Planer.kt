@@ -27,6 +27,8 @@ data class Variante(
     val gruende: List<String>,
     /** Zinsen in den ersten Jahren (Annahmen.zinskostenJahre). */
     val zinskosten: Double = 0.0,
+    /** Warum weniger Eigenkapital nicht reicht (Gründe der Prüfung knapp unterhalb des Ergebnisses). */
+    val engpass: List<String> = emptyList(),
 ) {
     /** Insgesamt anzusparender Betrag. */
     val benoetigt: Double get() = eigenkapital + ueberbrueckung
@@ -48,6 +50,22 @@ data class Auswertung(
     val beste: Variante? get() = varianten.filter { it.machbar && !it.unterVorbehalt }.minByOrNull(::kriterium)
     /** Beste machbare Variante einschließlich solcher unter Vorbehalt. */
     val besteMitVorbehalt: Variante? get() = varianten.filter { it.machbar }.minByOrNull(::kriterium)
+
+    /**
+     * Variante für ein verfügbares Vermögen: Unter den Varianten, die sich damit bezahlen lassen, entscheidet die
+     * Optimierung. Reicht das Vermögen für keine, gilt die mit der kleinsten Zielsparsumme – der Kauf wird also
+     * nie verschoben, nur um Zinsen zu sparen. Varianten ohne Vorbehalt haben Vorrang.
+     */
+    fun waehle(verfuegbar: Double): Variante? {
+        val machbar = varianten.filter { it.machbar }
+        for (kandidaten in listOf(machbar.filter { !it.unterVorbehalt }, machbar)) {
+            kandidaten.filter { it.benoetigt <= verfuegbar }.minByOrNull(::kriterium)?.let { return it }
+        }
+        for (kandidaten in listOf(machbar.filter { !it.unterVorbehalt }, machbar)) {
+            kandidaten.minWithOrNull(compareBy<Variante> { it.benoetigt }.thenBy(::kriterium))?.let { return it }
+        }
+        return null
+    }
 }
 
 class Planer(
@@ -116,7 +134,14 @@ class Planer(
         if (fin.darlehen.isNotEmpty()) {
             val hr = Haushaltsrechnung(haushalt, objekt, ref, annahmen.bankVariante)
             trag = TragfaehigkeitsPruefung.pruefe(fin.darlehen, kaufmonat, hr, annahmen, ueberbrueckbareMonate(kaufmonat))
-            if (!trag.dauerhaftTragbar) gruende += "Rate ist nach der Überbrückungszeit nicht dauerhaft tragbar (schlechtester Monat ${trag.schlechtesterMonat?.monat})."
+            if (!trag.dauerhaftTragbar) {
+                val m = trag.verlauf.drop(ueberbrueckbareMonate(kaufmonat)).minBy { it.differenz }
+                gruende += if (m.tragbar <= 0) {
+                    "Im ${monatText(m.monat)} bleibt laut Haushaltsrechnung nichts für eine Kreditrate übrig (${eur(m.tragbar)}). Einkommen und Ausgaben im Haushalt prüfen."
+                } else {
+                    "Rate ${eur(m.rate)} übersteigt im ${monatText(m.monat)} die tragbare Rate von ${eur(m.tragbar)}."
+                }
+            }
             if (lbank) {
                 val lb = LBankBelastung(haushalt, objekt, ref)
                 val monat = lb.pruefmonat(kaufmonat, annahmen.lbankRueckkehrAnrechnen, ueberbrueckbareMonate(kaufmonat) + 1)
@@ -155,7 +180,8 @@ class Planer(
         val foerderOhneDarlehen = programme.filter { prog -> p.finanzierung.darlehen.none { it.programm == prog } }
         val gruende = foerderOhneDarlehen.map { "${it.anzeige} wird bei diesem Eigenkapital nicht gebraucht." }
         val zinsen = p.finanzierung.zinskosten(annahmen.zinskostenJahre * 12, annahmen.anschlusszins)
-        return Variante(programme, false, true, p.finanzierung.eigenkapital, ceil(ueber / 100) * 100, p.finanzierung, p.trag, gruende, zinsen)
+        val engpass = if (ek > 0) pruefe(objekt, kosten, kaufmonat, ek - 100, programme, f, bauspar).gruende else emptyList()
+        return Variante(programme, false, true, p.finanzierung.eigenkapital, ceil(ueber / 100) * 100, p.finanzierung, p.trag, gruende, zinsen, engpass)
     }
 }
 
@@ -166,7 +192,7 @@ data class ZeitstrahlPunkt(
     val auswertung: Auswertung,
     val vermoegen: Vermoegen,
 ) {
-    val variante: Variante? get() = auswertung.beste ?: auswertung.besteMitVorbehalt
+    val variante: Variante? get() = auswertung.waehle(vermoegen.netto)
     val benoetigt: Double? get() = variante?.benoetigt
     val differenz: Double? get() = benoetigt?.let { vermoegen.netto - it }
     val status: Machbarkeit get() {
@@ -213,7 +239,7 @@ class Zeitstrahl(
         fun machbar(preis: Double): Boolean {
             val f = preis / vorlage.kaufpreis
             val o = vorlage.copy(kaufpreis = preis, grundstueckspreis = vorlage.grundstueckspreis * f, sanierungskosten = vorlage.sanierungskosten * f)
-            val v = planer.werte(o, kaufmonat, vermoegen).let { it.beste ?: it.besteMitVorbehalt } ?: return false
+            val v = planer.werte(o, kaufmonat, vermoegen).waehle(vermoegen.netto) ?: return false
             return v.benoetigt <= vermoegen.netto
         }
         if (!machbar(10_000.0)) return null
@@ -226,3 +252,5 @@ class Zeitstrahl(
         return kotlin.math.floor(lo / 1000) * 1000
     }
 }
+
+internal fun monatText(m: YearMonth): String = "%02d/%d".format(m.monthValue, m.year)

@@ -1,6 +1,10 @@
 package de.haeuslebauer.core
 
+import de.haeuslebauer.core.modell.Annahmen
+import de.haeuslebauer.core.modell.EinkommensPhase
 import de.haeuslebauer.core.modell.Foerderprogramm
+import de.haeuslebauer.core.modell.Optimierung
+import de.haeuslebauer.core.modell.Person
 import de.haeuslebauer.core.modell.Konto
 import de.haeuslebauer.core.modell.Kontostand
 import de.haeuslebauer.core.modell.Kontotyp
@@ -129,5 +133,35 @@ class PlanerTest {
         val m = zs.berechneMehrere(listOf(Beispiel.bestand, Beispiel.neubau), YearMonth.of(2027, 1), 12, schritt = 6)
         assertEquals(setOf(Beispiel.bestand, Beispiel.neubau), m.keys)
         assertTrue(m.values.all { it.size == 2 })
+    }
+
+    @Test
+    fun `Zinsoptimierung verschiebt den Kauf nicht`() {
+        val kauf = YearMonth.of(2027, 3)
+        val a = Planer(Beispiel.haushalt(), ref, Annahmen(optimierung = Optimierung.MIN_ZINSKOSTEN)).werte(Beispiel.bestand, kauf, vermoegen = null)
+        val machbar = a.varianten.filter { it.machbar && !it.unterVorbehalt }
+        val billigste = machbar.minBy { it.benoetigt }
+        val guenstigste = machbar.minBy { it.zinskosten }
+        assertTrue(guenstigste.benoetigt > billigste.benoetigt, "Testfall braucht eine Variante mit mehr Eigenkapital und weniger Zinsen")
+        // Reicht das Geld nur für die Variante mit wenig Eigenkapital, wird diese gewählt.
+        assertEquals(billigste, a.waehle(billigste.benoetigt))
+        // Reicht es für alles, gewinnen die geringsten Zinsen.
+        assertEquals(guenstigste, a.waehle(1e9))
+        // Reicht es für nichts, gilt die kleinste Zielsparsumme.
+        assertEquals(billigste, a.waehle(0.0))
+
+        val frueh = { o: Optimierung -> Zeitstrahl(Beispiel.haushalt(), Beispiel.konten(), ref, Annahmen(optimierung = o), Beispiel.heute).fruehesterKauf(Beispiel.bestand, kauf, 36)?.kaufmonat }
+        assertEquals(frueh(Optimierung.MIN_EIGENKAPITAL), frueh(Optimierung.MIN_ZINSKOSTEN))
+    }
+
+    @Test
+    fun `fehlendes Netto wird als Engpass benannt`() {
+        val haushalt = Beispiel.haushalt().let { h ->
+            h.copy(personen = h.personen.map { p -> Person(p.name, p.einkommen.map { it.copy(nettoMonat = 0.0) }) })
+        }
+        val a = Planer(haushalt, ref, annahmen).werte(Beispiel.bestand, YearMonth.of(2027, 3), vermoegen = null)
+        val v = a.waehle(0.0)!!
+        assertTrue(v.finanzierung!!.darlehen.isEmpty())
+        assertTrue(v.engpass.any { "nichts für eine Kreditrate" in it }, v.engpass.toString())
     }
 }

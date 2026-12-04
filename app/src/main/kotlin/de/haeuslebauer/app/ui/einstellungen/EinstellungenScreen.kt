@@ -40,11 +40,11 @@ fun EinstellungenScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Annahmen", style = MaterialTheme.typography.headlineSmall)
 
-        Abschnitt("Ziel der Berechnung") {
+        Abschnitt("Förderkombination wählen nach") {
             ChipAuswahl(Optimierung.entries, a.optimierung, {
                 if (it == Optimierung.MIN_ZINSKOSTEN) "Geringe Zinskosten" else "Wenig Eigenkapital"
             }) { o -> setze { it.copy(optimierung = o) } }
-            Hinweis("Unter den machbaren Förderkombinationen wird die mit den geringsten Zinskosten bzw. dem geringsten nötigen Eigenkapital gewählt.")
+            Hinweis("Der Kaufmonat ist immer der früheste, in dem das Ersparte für irgendeine Kombination reicht. Erst unter den dann bezahlbaren Kombinationen entscheidet diese Einstellung. Der Kauf wird also nie verschoben, nur um Zinsen zu sparen.")
             GanzzahlFeld("Zeitraum für den Zinskostenvergleich", a.zinskostenJahre, { v -> setze { it.copy(zinskostenJahre = v.coerceIn(1, 40)) } }, einheit = "Jahre")
         }
 
