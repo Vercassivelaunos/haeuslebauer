@@ -177,7 +177,7 @@ private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) 
         }
     }
 
-    Abschnitt("Förderprüfung", untertitel = "Antrag spätestens ${Zahlen.monat(p.auswertung.foerderung.values.first().antragsmonat)}") {
+    Abschnitt("Förderprüfung", untertitel = "Für einen Kauf im ${Zahlen.monat(p.kaufmonat)}; der Antrag muss vor dem Kaufvertrag gestellt sein.") {
         p.auswertung.foerderung.values.forEachIndexed { i, f ->
             if (i > 0) HorizontalDivider()
             FoerderZeile(f)
@@ -301,6 +301,7 @@ private fun FoerderZeile(f: Foerderergebnis) {
             Text(f.programm.anzeige, Modifier.weight(1f))
             if (f.status != Pruefstatus.NICHT_ZULAESSIG) Text("bis ${Zahlen.euro(f.hoechstbetrag)}", style = MaterialTheme.typography.bodySmall)
         }
+        Row(Modifier.padding(start = 20.dp)) { Hinweis("Antrag spätestens ${Zahlen.monat(f.antragsmonat)}") }
         if (offen) {
             f.punkte.forEach { pp ->
                 val z = when (pp.erfuellt) { true -> "✓"; false -> "✗"; null -> "?" }

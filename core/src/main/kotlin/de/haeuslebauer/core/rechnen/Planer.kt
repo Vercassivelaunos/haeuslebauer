@@ -75,8 +75,9 @@ class Planer(
     private val haushalt: Haushalt,
     private val ref: Referenz,
     private val annahmen: Annahmen,
+    heute: YearMonth? = null,
 ) {
-    private val pruefung = Foerderpruefung(haushalt, ref, annahmen)
+    private val pruefung = Foerderpruefung(haushalt, ref, annahmen, heute)
     private val aufbau = FinanzierungsAufbau(haushalt, ref, annahmen)
 
     fun werte(objekt: Objekt, kaufmonat: YearMonth, vermoegen: Vermoegen?): Auswertung {
@@ -237,7 +238,7 @@ class Zeitstrahl(
     private val annahmen: Annahmen,
     private val heute: LocalDate,
 ) {
-    private val planer = Planer(haushalt, ref, annahmen)
+    private val planer = Planer(haushalt, ref, annahmen, YearMonth.from(heute))
     private val prognose = Sparprognose(konten, ref, annahmen, heute)
 
     fun punkt(objekt: Objekt, kaufmonat: YearMonth): ZeitstrahlPunkt {

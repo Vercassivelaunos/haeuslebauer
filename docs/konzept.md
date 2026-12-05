@@ -76,6 +76,8 @@ Jede Prüfung zeigt ihr Ergebnis mit Begründung („Ø zvE 2025/2026 = 97.400 �
 
 Reihenfolge: Förderdarlehen bis zum jeweiligen Höchstbetrag (günstigstes zuerst, Kombinationsverbote beachten) → Bausparvertrag (Guthaben als Eigenkapital, wahlweise Bauspardarlehen) → Bankdarlehen für den Rest.
 
+Antragsvorlauf: 3 Monate allgemein, bei L-Bank Z15/Z20 12 Monate (L-Bank: derzeit mindestens ein Jahr bis zur Bewilligung). Liegt der nötige Antragsmonat in der Vergangenheit, ist das Programm für diesen Kaufmonat nicht mehr erreichbar.
+
 Rang im Grundbuch (Recherche 05.12.2026): Mit Z15/Z20 rechnet die App drei Rangfolgen als eigene Varianten. (1) L-Bank erstrangig, Bank nachrangig: 15 % Eigenkapital, Zinsaufschlag auf das Bankdarlehen (Annahme, Standard 0,6 PP; Quellen 0,3–0,9 PP). (2) L-Bank erstrangig mit Ergänzungsfinanzierung der L-Bank statt Bank. (3) Bank erstrangig, L-Bank nachrangig: 25 % Eigenkapital, kein Aufschlag. Der Bankzins richtet sich nach dem Beleihungsauslauf aus Sicht der Bank (eigenes Darlehen, KfW über die Hausbank, L-Bank nur wenn vorrangig).
 
 Der Zins des Bankdarlehens hängt vom Beleihungsauslauf ab (Zinstabelle nach Beleihung und Zinsbindung aus den Referenzdaten).

@@ -80,6 +80,8 @@ fun EinstellungenScreen(vm: AppViewModel) {
             SchalterZeile("L-Bank: Einkommen nach Elternzeit anrechnen", a.lbankRueckkehrAnrechnen, { v -> setze { it.copy(lbankRueckkehrAnrechnen = v) } },
                 hinweis = "Richtlinie 1.7.1: feststehende Rückkehr zählt")
             GanzzahlFeld("Vorlauf Förderantrag bis Kaufvertrag", a.antragVorlaufMonate, { v -> setze { it.copy(antragVorlaufMonate = v.coerceIn(0, 24)) } }, einheit = "Monate")
+            GanzzahlFeld("Vorlauf bei L-Bank Z15/Z20", a.lbankVorlaufMonate, { v -> setze { it.copy(lbankVorlaufMonate = v.coerceIn(0, 36)) } }, einheit = "Monate",
+                hinweis = "Laut L-Bank derzeit mindestens ein Jahr bis zur Bewilligung")
         }
 
         Abschnitt("Tragfähigkeit") {

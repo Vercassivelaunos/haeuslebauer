@@ -35,9 +35,9 @@ class FoerderpruefungTest {
 
     @Test
     fun `Z15 Rueckkehr im 12-Monats-Fenster zaehlt voll`() {
-        // Antrag 2028-03 (Kauf 2028-06, 3 Monate Vorlauf), Rückkehr 2028-09 liegt im Fenster bis 2029-02.
+        // Antrag 2028-03 (Kauf 2029-03, 12 Monate Vorlauf bei der L-Bank), Rückkehr 2028-09 liegt im Fenster bis 2029-02.
         val e = pruefung(Beispiel.haushalt(rueckkehr = YearMonth.of(2028, 9)))
-            .pruefe(Foerderprogramm.LBANK_Z15, Beispiel.bestand, kaufmonat = YearMonth.of(2028, 6))
+            .pruefe(Foerderprogramm.LBANK_Z15, Beispiel.bestand, kaufmonat = YearMonth.of(2029, 3))
         assertEquals(Pruefstatus.NICHT_ZULAESSIG, e.status)
         assertTrue(e.hinweise.any { "volle 12 Monate" in it })
     }

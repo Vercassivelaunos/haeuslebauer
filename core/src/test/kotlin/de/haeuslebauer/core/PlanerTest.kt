@@ -202,4 +202,17 @@ class PlanerTest {
         val obj = kosten.kaufpreis + kosten.sanierung
         assertEquals(aufbau.bankzins(annahmen.bankZinsbindungJahre, bank.betrag / obj), bank.sollzins, 1e-9)
     }
+
+    @Test
+    fun `L-Bank braucht zwoelf Monate Vorlauf`() {
+        val heute = YearMonth.of(2026, 12)
+        val planer = Planer(Beispiel.haushalt(), ref, annahmen, heute)
+        val frueh = planer.werte(Beispiel.bestand, heute.plusMonths(6), vermoegen = null)
+        assertEquals(de.haeuslebauer.core.rechnen.Pruefstatus.NICHT_ZULAESSIG, frueh.foerderung.getValue(Foerderprogramm.LBANK_Z15).status)
+        assertTrue(frueh.varianten.none { Foerderprogramm.LBANK_Z15 in it.programme })
+        assertTrue(frueh.foerderung.getValue(Foerderprogramm.KFW_308).punkte.first().erfuellt == true)
+        val spaet = planer.werte(Beispiel.bestand, heute.plusMonths(12), vermoegen = null)
+        assertEquals(heute, spaet.foerderung.getValue(Foerderprogramm.LBANK_Z15).antragsmonat)
+        assertTrue(spaet.foerderung.getValue(Foerderprogramm.LBANK_Z15).punkte.first().erfuellt == true)
+    }
 }

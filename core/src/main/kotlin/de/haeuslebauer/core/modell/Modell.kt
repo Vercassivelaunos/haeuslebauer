@@ -168,6 +168,8 @@ data class Annahmen(
     val nebenkostenAusEigenkapital: Boolean = true,
     /** Monate zwischen Förderantrag und Kaufvertrag. */
     val antragVorlaufMonate: Int = 3,
+    /** Vorlauf bei L-Bank Z15/Z20: laut L-Bank derzeit mindestens ein Jahr bis zur Bewilligung. */
+    val lbankVorlaufMonate: Int = 12,
     /**
      * Eine Unterdeckung nach dem Kauf (z. B. Rest-Elternzeit) darf aus einer Rücklage überbrückt werden,
      * bis zur letzten bekannten Einkommensänderung, höchstens aber so viele Monate.

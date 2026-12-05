@@ -34,8 +34,16 @@ class Foerderpruefung(
     private val haushalt: Haushalt,
     private val ref: Referenz,
     private val annahmen: Annahmen,
+    /** Aktueller Monat; liegt der nötige Antragsmonat davor, ist das Programm nicht mehr erreichbar. null = nicht prüfen. */
+    private val heute: YearMonth? = null,
 ) {
     private val einkommen = Einkommen(haushalt, ref)
+
+    /** Monate zwischen Antrag und Kaufvertrag; bei der L-Bank (Z15/Z20) wegen der Bearbeitungszeit länger. */
+    fun vorlaufMonate(programm: Foerderprogramm): Int = when (programm) {
+        Foerderprogramm.LBANK_Z15, Foerderprogramm.LBANK_Z20 -> annahmen.lbankVorlaufMonate
+        else -> annahmen.antragVorlaufMonate
+    }
 
     /**
      * Prüft alle Programme für einen Kauf im [kaufmonat].
@@ -45,8 +53,8 @@ class Foerderpruefung(
         Foerderprogramm.entries.associateWith { pruefe(it, objekt, kaufmonat, vermoegen) }
 
     fun pruefe(programm: Foerderprogramm, objekt: Objekt, kaufmonat: YearMonth, vermoegen: Double? = null): Foerderergebnis {
-        val antrag = kaufmonat.minusMonths(annahmen.antragVorlaufMonate.toLong())
-        return when (programm) {
+        val antrag = kaufmonat.minusMonths(vorlaufMonate(programm).toLong())
+        val ergebnis = when (programm) {
             Foerderprogramm.KFW_300 -> kfwFamilie(programm, ref.kfw.p300, objekt, antrag)
             Foerderprogramm.KFW_308 -> kfwFamilie(programm, ref.kfw.p308, objekt, antrag)
             Foerderprogramm.KFW_297 -> kfw297(objekt, antrag)
@@ -55,6 +63,12 @@ class Foerderpruefung(
             Foerderprogramm.LBANK_Z20 -> z15(programm, objekt, antrag, vermoegen)
             Foerderprogramm.LBANK_WOHNEN_MIT_KIND -> wohnenMitKind(antrag)
         }
+        if (heute == null) return ergebnis
+        val frist = Pruefpunkt(
+            "Antrag ${vorlaufMonate(programm)} Monate vor dem Kauf, also bis ${monatText(antrag)} (heute ${monatText(heute)})",
+            !antrag.isBefore(heute),
+        )
+        return ergebnis.copy(punkte = listOf(frist) + ergebnis.punkte)
     }
 
     private fun kindPunkt(antrag: YearMonth): Pruefpunkt {
