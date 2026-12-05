@@ -38,6 +38,8 @@ import de.haeuslebauer.app.ui.ChipAuswahl
 import de.haeuslebauer.app.ui.Hinweis
 import de.haeuslebauer.app.ui.LocalAmpel
 import de.haeuslebauer.app.ui.MonatFeld
+import de.haeuslebauer.app.ui.Zeile
+import de.haeuslebauer.app.ui.programmText
 import de.haeuslebauer.core.format.Zahlen
 import de.haeuslebauer.core.modell.Optimierung
 import de.haeuslebauer.core.modell.AppDaten
@@ -51,7 +53,10 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-fun UebersichtScreen(vm: AppViewModel, zuHaushalt: () -> Unit, zuObjekte: () -> Unit, zuKonten: () -> Unit) {
+fun UebersichtScreen(
+    vm: AppViewModel, zuHaushalt: () -> Unit, zuObjekte: () -> Unit, zuKonten: () -> Unit,
+    zuZeitstrahl: () -> Unit, zuFinanzierung: (Int) -> Unit,
+) {
     val daten by vm.daten.collectAsState()
     val berechnung by vm.berechnung.collectAsState()
 
@@ -69,7 +74,7 @@ fun UebersichtScreen(vm: AppViewModel, zuHaushalt: () -> Unit, zuObjekte: () -> 
                     ChipAuswahl(daten.objekte, b.uebersicht.objekt, { it.name }) { o -> vm.aendern { it.copy(aktivesObjektId = o.id) } }
                 }
                 NettoFehlt(daten, zuHaushalt)
-                Ergebnis(vm, b.uebersicht, daten.annahmen.optimierung)
+                Ergebnis(vm, b.uebersicht, daten.annahmen.optimierung, zuZeitstrahl, zuFinanzierung)
                 HaushaltsrechnungKarte(vm, daten, b.uebersicht)
                 if (daten.konten.isEmpty()) {
                     Abschnitt("Noch keine Konten erfasst") {
@@ -102,7 +107,7 @@ private fun Schritt(nr: Int, text: String, erledigt: Boolean, los: () -> Unit) {
 }
 
 @Composable
-private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) {
+private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung, zuZeitstrahl: () -> Unit, zuFinanzierung: (Int) -> Unit) {
     val ampel = LocalAmpel.current
     val p = u.punkt
     var monatDialog by remember { mutableStateOf(false) }
@@ -163,16 +168,21 @@ private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) 
         } else {
             Text("In den nächsten ${u.suchzeitraumMonate / 12} Jahren nicht machbar")
         }
+        OutlinedButton(onClick = zuZeitstrahl) { Text("Zeitstrahl ansehen") }
     }
 
-    p.variante?.let { VarianteKarte(it, titel = "Gewählte Finanzierung", untertitel = if (optimierung == Optimierung.MIN_ZINSKOSTEN) "Von den bezahlbaren Varianten die mit den geringsten Zinskosten" else "Variante mit dem geringsten Eigenkapital") }
+    p.variante?.let {
+        VarianteKarte(it, titel = "Gewählte Finanzierung", untertitel = if (optimierung == Optimierung.MIN_ZINSKOSTEN) "Von den bezahlbaren Varianten die mit den geringsten Zinskosten" else "Variante mit dem geringsten Eigenkapital") {
+            if (it.finanzierung?.darlehen?.isNotEmpty() == true) OutlinedButton(onClick = { zuFinanzierung(-1) }) { Text("Finanzierung im Detail") }
+        }
+    }
 
     val andere = p.auswertung.varianten.filter { it != p.variante }
     if (andere.isNotEmpty()) {
         Abschnitt("Weitere Varianten") {
             andere.sortedWith(compareBy({ !it.machbar }, { it.zinskosten })).forEachIndexed { i, v ->
                 if (i > 0) HorizontalDivider()
-                VarianteKurz(v)
+                VarianteKurz(v) { zuFinanzierung(p.auswertung.varianten.indexOf(v)) }
             }
         }
     }
@@ -185,12 +195,8 @@ private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) 
     }
 }
 
-private fun programmText(v: Variante) =
-    (if (v.programme.isEmpty()) "Ohne Förderung" else v.programme.joinToString(" + ") { it.anzeige }) +
-        (v.rang?.let { " · ${it.anzeige}" } ?: "")
-
 @Composable
-private fun VarianteKarte(v: Variante, titel: String, untertitel: String) {
+private fun VarianteKarte(v: Variante, titel: String, untertitel: String, extra: @Composable () -> Unit = {}) {
     Abschnitt(titel, untertitel = untertitel) {
         Text(programmText(v), fontWeight = FontWeight.Bold)
         if (v.unterVorbehalt) Text("Unter Vorbehalt: Angaben für die Förderprüfung fehlen", color = LocalAmpel.current.knapp)
@@ -218,6 +224,7 @@ private fun VarianteKarte(v: Variante, titel: String, untertitel: String) {
                 color = LocalAmpel.current.schlecht)
         }
         Engpass(v)
+        extra()
     }
 }
 
@@ -269,7 +276,7 @@ private fun HaushaltsrechnungKarte(vm: AppViewModel, daten: AppDaten, u: Uebersi
 }
 
 @Composable
-private fun VarianteKurz(v: Variante) {
+private fun VarianteKurz(v: Variante, details: () -> Unit) {
     var offen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clickable { offen = !offen }.padding(vertical = 4.dp)) {
         Text(programmText(v), fontWeight = FontWeight.Medium)
@@ -282,6 +289,7 @@ private fun VarianteKurz(v: Variante) {
             v.finanzierung?.darlehen?.forEach { d -> Hinweis("${d.name}: ${Zahlen.euro(d.betrag)} zu ${Zahlen.prozent(d.sollzins)}") }
             v.gruende.forEach { Hinweis(it) }
             Engpass(v)
+            if (v.machbar && v.finanzierung?.darlehen?.isNotEmpty() == true) TextButton(onClick = details) { Text("Im Detail") }
         }
     }
 }
@@ -313,14 +321,6 @@ private fun FoerderZeile(f: Foerderergebnis) {
             }
             f.hinweise.forEach { Row(Modifier.padding(start = 20.dp)) { Hinweis("ℹ $it") } }
         }
-    }
-}
-
-@Composable
-private fun Zeile(text: String, wert: String, fett: Boolean = false, farbe: Color = Color.Unspecified) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Text(wert, fontWeight = if (fett) FontWeight.Bold else FontWeight.Normal, color = farbe)
     }
 }
 

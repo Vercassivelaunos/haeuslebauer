@@ -61,6 +61,7 @@ fun EinstellungenScreen(vm: AppViewModel) {
             ProzentFeld("Zinsaufschlag auf heutige Bauzinsen", a.zinsAufschlag, { v -> setze { it.copy(zinsAufschlag = v) } })
             ProzentFeld("Zins der Anschlussfinanzierung", a.anschlusszins, { v -> setze { it.copy(anschlusszins = v) } })
             ProzentFeld("Kaufpreis gegenüber Objekt", a.kaufpreisFaktor, { v -> setze { it.copy(kaufpreisFaktor = v) } }, hinweis = "100 % = wie eingetragen; 110 % = Preise steigen um 10 %")
+            ProzentFeld("Preissteigerung pro Jahr", a.preissteigerungJahr, { v -> setze { it.copy(preissteigerungJahr = v) } }, hinweis = "Ab heute; macht spätere Kaufmonate teurer")
             ProzentFeld("Rendite gegenüber Konten", a.renditeFaktor, { v -> setze { it.copy(renditeFaktor = v) } }, hinweis = "50 % = halbe erwartete Rendite")
         }
 

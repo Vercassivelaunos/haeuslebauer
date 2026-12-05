@@ -148,7 +148,7 @@ Grundlage ist `docs/recherche/2026-12-03_recherche.md`.
 
 1. **Rechenkern** (erledigt): Gesamtkosten, Förderprüfung, Finanzierungsaufbau, Tragfähigkeit, Eigenkapitalsuche, Sparprognose; Referenzdaten-Datei; Tests
 2. **App-Grundgerüst** (erledigt): Haushalt, Objekte, Konten, Annahmen mit Quellen, Übersicht mit Zielsparsumme und Förderprüfung, lokale Speicherung
-3. **Zeitstrahl und Finanzierungsdetail**
+3. **Zeitstrahl und Finanzierungsdetail** (erledigt): Diagramm Erspartes gegen „mindestens nötig“ für ein bis drei Objekte, Kosten des Wartens (Miete bis Kauf plus Zinsen), Preissteigerung als Annahme, Detailansicht mit Darlehen, Tragfähigkeitsdiagramm und Tilgungsplan
 4. **Kontostände, Plan/Ist-Diagramm**
 5. **Firestore-Synchronisation mit Verschlüsselung, Backup**
 6. **Szenario-Vergleich, Umkehrrechnung „Was können wir uns leisten?“**

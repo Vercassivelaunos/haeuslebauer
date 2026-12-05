@@ -18,7 +18,13 @@ data class AppDaten(
     val aktivesObjektId: String? = null,
     /** In der Übersicht gewählter Kaufmonat; null = frühester machbarer. */
     @Serializable(with = YearMonthSerializer::class) val zielKaufmonat: YearMonth? = null,
+    /** Im Zeitstrahl gemeinsam gezeigte Objekte; leer = das Objekt der Übersicht. */
+    val zeitstrahlObjekte: List<String> = emptyList(),
 ) {
+    /** Objekte für den Zeitstrahl, höchstens drei. */
+    val zeitstrahlAuswahl: List<Objekt> get() =
+        objekte.filter { it.id in zeitstrahlObjekte }.take(3).ifEmpty { listOfNotNull(aktivesObjekt) }
+
     val eingerichtet: Boolean get() = haushalt.personen.isNotEmpty()
     val aktivesObjekt: Objekt? get() = objekte.firstOrNull { it.id == aktivesObjektId } ?: objekte.firstOrNull()
 

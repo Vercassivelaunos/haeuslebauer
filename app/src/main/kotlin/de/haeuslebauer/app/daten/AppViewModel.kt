@@ -40,6 +40,27 @@ data class Uebersicht(
     val suchzeitraumMonate: Int,
 )
 
+/** Zeitstrahl eines Objekts: ein Punkt je Monat ab [ZeitstrahlDaten.von]. */
+data class ObjektVerlauf(val objekt: Objekt, val punkte: List<ZeitstrahlPunkt>) {
+    val fruehester: ZeitstrahlPunkt? get() = punkte.firstOrNull { it.status == de.haeuslebauer.core.rechnen.Machbarkeit.MACHBAR }
+}
+
+data class ZeitstrahlDaten(
+    val von: YearMonth,
+    val monate: List<YearMonth>,
+    val verlaeufe: List<ObjektVerlauf>,
+    /** Kaltmiete von heute bis zum jeweiligen Monat. */
+    val mieteBis: List<Double>,
+    val mieteMonat: Double,
+)
+
+sealed interface ZeitstrahlZustand {
+    data object Laeuft : ZeitstrahlZustand
+    data object Fehlende : ZeitstrahlZustand
+    data class Fertig(val daten: ZeitstrahlDaten) : ZeitstrahlZustand
+    data class Fehler(val meldung: String) : ZeitstrahlZustand
+}
+
 sealed interface Berechnung {
     data object Laeuft : Berechnung
     data class Fehlende(val was: String) : Berechnung
@@ -70,6 +91,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .mapLatest { berechne(it) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Berechnung.Laeuft)
+
+    /** Zeitstrahl über den Suchzeitraum; wird nur berechnet, solange der Bildschirm ihn anzeigt. */
+    val zeitstrahl: StateFlow<ZeitstrahlZustand> = _daten
+        .debounce(300)
+        .mapLatest { berechneZeitstrahl(it) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ZeitstrahlZustand.Laeuft)
+
+    private fun berechneZeitstrahl(d: AppDaten): ZeitstrahlZustand {
+        if (!d.eingerichtet || d.objekte.isEmpty()) return ZeitstrahlZustand.Fehlende
+        return try {
+            val heute = LocalDate.now()
+            val zs = Zeitstrahl(d.haushalt, d.konten, referenz, d.annahmen, heute)
+            val von = YearMonth.from(heute).plusMonths(d.annahmen.antragVorlaufMonate.toLong())
+            val monate = (0 until SUCHZEITRAUM_MONATE).map { von.plusMonths(it.toLong()) }
+            val verlaeufe = d.zeitstrahlAuswahl.map { o -> ObjektVerlauf(o, monate.map { zs.punkt(o, it) }) }
+            ZeitstrahlZustand.Fertig(ZeitstrahlDaten(von, monate, verlaeufe, monate.map { zs.mieteBis(it) }, d.haushalt.mieteMonat))
+        } catch (e: Exception) {
+            ZeitstrahlZustand.Fehler(e.message ?: e.toString())
+        }
+    }
 
     private fun berechne(d: AppDaten): Berechnung {
         if (!d.eingerichtet) return Berechnung.Fehlende("Haushalt")

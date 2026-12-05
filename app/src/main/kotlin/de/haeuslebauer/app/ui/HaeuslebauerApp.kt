@@ -20,6 +20,8 @@ import androidx.navigation.compose.rememberNavController
 import de.haeuslebauer.app.R
 import de.haeuslebauer.app.daten.AppViewModel
 import de.haeuslebauer.app.ui.einstellungen.EinstellungenScreen
+import de.haeuslebauer.app.ui.finanzierung.FinanzierungScreen
+import de.haeuslebauer.app.ui.zeitstrahl.ZeitstrahlScreen
 import de.haeuslebauer.app.ui.haushalt.HaushaltScreen
 import de.haeuslebauer.app.ui.konten.KontenScreen
 import de.haeuslebauer.app.ui.konten.KontoEditor
@@ -65,7 +67,14 @@ fun HaeuslebauerApp(vm: AppViewModel = viewModel()) {
     ) { innen ->
         NavHost(nav, startDestination = Bereich.UEBERSICHT.route, modifier = Modifier.padding(innen)) {
             composable(Bereich.UEBERSICHT.route) {
-                UebersichtScreen(vm, zuHaushalt = { gehe(Bereich.HAUSHALT.route) }, zuObjekte = { gehe(Bereich.OBJEKTE.route) }, zuKonten = { gehe(Bereich.KONTEN.route) })
+                UebersichtScreen(
+                    vm, zuHaushalt = { gehe(Bereich.HAUSHALT.route) }, zuObjekte = { gehe(Bereich.OBJEKTE.route) }, zuKonten = { gehe(Bereich.KONTEN.route) },
+                    zuZeitstrahl = { nav.navigate("zeitstrahl") }, zuFinanzierung = { i -> nav.navigate("finanzierung/$i") },
+                )
+            }
+            composable("zeitstrahl") { ZeitstrahlScreen(vm, zurueck = { nav.popBackStack() }) }
+            composable("finanzierung/{index}") { e ->
+                FinanzierungScreen(vm, e.arguments?.getString("index")?.toIntOrNull() ?: -1, zurueck = { nav.popBackStack() })
             }
             composable(Bereich.OBJEKTE.route) { ObjekteScreen(vm, bearbeiten = { id -> nav.navigate("objekt/$id") }) }
             composable("objekt/{id}") { e -> ObjektEditor(vm, e.arguments?.getString("id") ?: "neu", fertig = { nav.popBackStack() }) }

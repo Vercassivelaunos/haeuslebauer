@@ -140,7 +140,7 @@ class FinanzierungsAufbau(
                 name = "Bankdarlehen", programm = null, betrag = rest, sollzins = zins, effektivzins = zins,
                 tilgung = annahmen.bankTilgung, tilgungsfreiMonate = 0, bindungMonate = annahmen.bankZinsbindungJahre * 12,
             )
-            hinweise += "Bankzins ${"%.2f".format(java.util.Locale.GERMANY, zins * 100)} % bei ${(bankBeleihung * 100).toInt()} % Beleihung aus Sicht der Bank" +
+            hinweise += "Bankzins ${"%.2f".format(java.util.Locale.GERMANY, zins * 100)} % bei ${kotlin.math.round(bankBeleihung * 100).toInt()} % Beleihung aus Sicht der Bank" +
                 (if (nachrang) ", inkl. ${"%.2f".format(java.util.Locale.GERMANY, annahmen.nachrangAufschlag * 100)} PP Aufschlag für den Nachrang hinter der L-Bank" else "") +
                 " (Effektivzins als Näherung für den Sollzins)."
             if (nachrang) hinweise += "Nicht jede Bank finanziert nachrangig hinter der L-Bank; vorher anfragen."

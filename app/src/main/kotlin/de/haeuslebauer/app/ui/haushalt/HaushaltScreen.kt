@@ -112,6 +112,7 @@ fun HaushaltScreen(vm: AppViewModel) {
             BetragFeld("Private Kranken- und Pflegeversicherung (Beiträge Haushalt)", h.pkvMonat, { v -> setze { it.copy(pkvMonat = v) } }, hinweis = "pro Monat")
             GanzzahlFeld("Fahrzeuge", h.fahrzeuge, { v -> setze { it.copy(fahrzeuge = v.coerceAtLeast(0)) } })
             BetragFeld("Sonstige Raten und Verpflichtungen", h.sonstigeRatenMonat, { v -> setze { it.copy(sonstigeRatenMonat = v) } }, hinweis = "pro Monat, z. B. Leasing oder Kredite")
+            BetragFeld("Aktuelle Kaltmiete", h.mieteMonat, { v -> setze { it.copy(mieteMonat = v) } }, hinweis = "pro Monat; entfällt mit dem Kauf. Für die Kosten des Wartens im Zeitstrahl")
         }
 
         BausparAbschnitt(h.bausparvertrag) { b -> setze { it.copy(bausparvertrag = b) } }

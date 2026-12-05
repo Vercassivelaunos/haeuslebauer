@@ -75,12 +75,22 @@ class Planer(
     private val haushalt: Haushalt,
     private val ref: Referenz,
     private val annahmen: Annahmen,
-    heute: YearMonth? = null,
+    private val heute: YearMonth? = null,
 ) {
     private val pruefung = Foerderpruefung(haushalt, ref, annahmen, heute)
     private val aufbau = FinanzierungsAufbau(haushalt, ref, annahmen)
 
-    fun werte(objekt: Objekt, kaufmonat: YearMonth, vermoegen: Vermoegen?): Auswertung {
+    /** Objekt zu den Preisen im [kaufmonat]: Kaufpreis, Grundstück und Sanierung steigen mit [Annahmen.preissteigerungJahr]. */
+    fun objektIm(objekt: Objekt, kaufmonat: YearMonth): Objekt {
+        val h = heute ?: return objekt
+        if (annahmen.preissteigerungJahr == 0.0 || !kaufmonat.isAfter(h)) return objekt
+        val jahre = java.time.temporal.ChronoUnit.MONTHS.between(h, kaufmonat) / 12.0
+        val f = Math.pow(1 + annahmen.preissteigerungJahr, jahre)
+        return objekt.copy(kaufpreis = objekt.kaufpreis * f, grundstueckspreis = objekt.grundstueckspreis * f, sanierungskosten = objekt.sanierungskosten * f)
+    }
+
+    fun werte(objektHeute: Objekt, kaufmonat: YearMonth, vermoegen: Vermoegen?): Auswertung {
+        val objekt = objektIm(objektHeute, kaufmonat)
         val kosten = Kosten.berechne(objekt, ref, annahmen.kaufpreisFaktor)
         val foerderung = pruefung.alle(objekt, kaufmonat, vermoegen?.brutto)
         val bauspar = vermoegen?.wertVon(Kontotyp.BAUSPAR) ?: 0.0
@@ -220,6 +230,8 @@ data class ZeitstrahlPunkt(
 ) {
     val variante: Variante? get() = auswertung.waehle(vermoegen.netto)
     val benoetigt: Double? get() = variante?.benoetigt
+    /** Kleinste Zielsparsumme aller machbaren Varianten: ab diesem Vermögen ist der Kauf möglich. */
+    val mindestens: Double? get() = auswertung.varianten.filter { it.machbar }.minOfOrNull { it.benoetigt }
     val differenz: Double? get() = benoetigt?.let { vermoegen.netto - it }
     val status: Machbarkeit get() {
         val b = benoetigt ?: return Machbarkeit.UNMOEGLICH
@@ -240,6 +252,12 @@ class Zeitstrahl(
 ) {
     private val planer = Planer(haushalt, ref, annahmen, YearMonth.from(heute))
     private val prognose = Sparprognose(konten, ref, annahmen, heute)
+
+    /** Kaltmiete von heute bis zum Monat vor dem [kaufmonat]. */
+    fun mieteBis(kaufmonat: YearMonth): Double {
+        val monate = java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.from(heute), kaufmonat).coerceAtLeast(0)
+        return haushalt.mieteMonat * monate
+    }
 
     fun punkt(objekt: Objekt, kaufmonat: YearMonth): ZeitstrahlPunkt {
         val vermoegen = prognose.verfuegbarFuerKauf(kaufmonat)

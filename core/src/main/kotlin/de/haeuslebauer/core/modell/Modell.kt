@@ -16,6 +16,8 @@ data class Haushalt(
     val pkvMonat: Double = 0.0,
     val fahrzeuge: Int = 0,
     val sonstigeRatenMonat: Double = 0.0,
+    /** Aktuelle Kaltmiete; entfällt mit dem Kauf. Für die Kosten des Wartens. */
+    val mieteMonat: Double = 0.0,
     val bausparvertrag: Bausparvertrag? = null,
 ) {
     fun personenzahl(stichtag: LocalDate): Int =
@@ -187,6 +189,8 @@ data class Annahmen(
     /** Zeitraum für den Zinskostenvergleich der Varianten. */
     val zinskostenJahre: Int = 10,
     val kaufpreisFaktor: Double = 1.0,
+    /** Jährliche Steigerung der Kaufpreise ab heute (Szenario für spätere Kaufmonate). */
+    val preissteigerungJahr: Double = 0.0,
     val renditeFaktor: Double = 1.0,
     val kirchensteuer: Double = 0.0,
     /** Zinsaufschlag auf ein Bankdarlehen hinter der L-Bank (Quellen: 0,3–0,9 PP). */
