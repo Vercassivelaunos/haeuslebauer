@@ -1,5 +1,5 @@
 {
- "version": "2026-12-03",
+ "version": "2026-12-05",
  "hinweis": "Alle Werte am 03.12.2026 an den Originalquellen geprüft, sofern nicht als Ableitung gekennzeichnet. Details: docs/recherche/2026-12-03_recherche.md",
  "quellen": {
   "interhyp_zinsen": {
@@ -108,9 +108,9 @@
    "stand": "2026-10-26"
   },
   "lbank_konditionen": {
-   "titel": "L-Bank Konditionen Eigentum",
-   "url": "https://www.l-bank.de/download/version/d1992237-d9e0-41ca-8ed8-193d8301acbe/wi-konditionen_eigentum27112026_27-11-2026.pdf",
-   "stand": "2026-11-27"
+   "titel": "L-Bank Konditionenübersicht Eigentumsförderung",
+   "url": "https://www.l-bank.de/download/version/d1992237-d9e0-41ca-8ed8-193d8301acbe/wi-konditionen_eigentum04122026_04-12-2026.pdf",
+   "stand": "2026-12-04"
   },
   "lbank_belastung": {
    "titel": "L-Bank Belastungstabelle 2026",
@@ -146,6 +146,31 @@
    "titel": "EStG/InvStG – Abgeltungsteuer, Teilfreistellung, Pauschbeträge",
    "url": "https://www.gesetze-im-internet.de/estg/",
    "stand": "2026-12-03"
+  },
+  "lbank_ergaenzung": {
+   "titel": "L-Bank Ergänzungsfinanzierung (Produktseite)",
+   "url": "https://www.l-bank.de/produkte/wohnimmobilien/eigentumsfinanzierung-bw-erganzungsfinanzierung.html",
+   "stand": "2026-12-05"
+  },
+  "lra_tue_z15": {
+   "titel": "LRA Tübingen: Fallbeispiel und FAQ Z15/Z20 (Rangstellung im Grundbuch)",
+   "url": "https://www.kreis-tuebingen.de/site/LRA-Tuebingen-Internet-2022/get/documents_E514607642/lra_tuebingen/Objekte_Internet/06_Bauen_Verkehr/06%20Wohnraumf%C3%B6rderung/H%C3%A4ufigste%20Fragen%20und%20Antworten%20zur%20Erl%C3%A4uterung%20des%20Z15-Darlehen.pdf",
+   "stand": "2026-12-05"
+  },
+  "hn_z15": {
+   "titel": "Stadt Heilbronn: Merkblatt Eigentumsförderung (Eigenkapital 25 %/15 %)",
+   "url": "https://www.heilbronn.de/fileadmin/daten/stadtheilbronn/formulare/bauen_wohnen/wohnraumfoerderung/Eigentumsfoerderung-01-2025.pdf",
+   "stand": "2026-12-05"
+  },
+  "drklein_nachrang": {
+   "titel": "Dr. Klein: Nachrangfinanzierung (Zinsaufschlag 0,3–0,9 PP)",
+   "url": "https://www.drklein.de/nachrangfinanzierung.html",
+   "stand": "2026-12-05"
+  },
+  "baufi_nachrang": {
+   "titel": "baufinanzierungen.de: Nachrangfinanzierung (KfW/Bauspar ohne Aufschlag)",
+   "url": "https://www.baufinanzierungen.de/nachrangfinanzierung/",
+   "stand": "2026-12-05"
   }
  },
  "kaufnebenkosten": {
@@ -214,7 +239,16 @@
    "fmk_zinsen",
    "baufivergleich_zinsen",
    "bundesbank_mfi"
-  ]
+  ],
+  "nachrang": {
+   "hinweis": "Zinsaufschlag für ein Bankdarlehen, das nur nachrangig (hinter der L-Bank) besichert ist. KfW- und Bauspardarlehen im Nachrang führen laut Quellen in der Regel zu keinem Aufschlag.",
+   "aufschlagVon": 0.003,
+   "aufschlagBis": 0.009,
+   "quellen": [
+    "drklein_nachrang",
+    "baufi_nachrang"
+   ]
+  }
  },
  "haushaltsrechnung": {
   "vermittler": {
@@ -481,17 +515,47 @@
     "lbank_z15",
     "lbank_konditionen",
     "mlw_einkommensgrenzen",
-    "mlw_baukosten"
-   ]
+    "mlw_baukosten",
+    "lra_tue_z15",
+    "hn_z15"
+   ],
+   "eigenkapitalMinAnteilNachrang": 0.25
   },
   "z20": {
    "sollzins": 0.01,
-   "effektivzins": 0.0154,
+   "effektivzins": 0.0153,
    "bindungJahre": 20,
    "zusatzbetrag": 50000,
    "tilgungszuschuss": 4000,
    "quellen": [
     "lbank_konditionen"
+   ]
+  },
+  "ergaenzung": {
+   "hinweis": "Ergänzungsfinanzierung der L-Bank zum Z15/Z20, erstrangig besichert; nur mit Z15/Z20-Zusage und wenn die Hausbank den Rest nicht darstellt. Zinsen tagesaktuell am Tag der Zusage.",
+   "tilgung": 0.02,
+   "kleindarlehenBis": 30000,
+   "kleindarlehenAufschlag": 0.001,
+   "bindungen": [
+    {
+     "jahre": 10,
+     "sollzins": 0.0455,
+     "effektivzins": 0.0464
+    },
+    {
+     "jahre": 15,
+     "sollzins": 0.0501,
+     "effektivzins": 0.0513
+    },
+    {
+     "jahre": 20,
+     "sollzins": 0.0526,
+     "effektivzins": 0.0539
+    }
+   ],
+   "quellen": [
+    "lbank_konditionen",
+    "lbank_ergaenzung"
    ]
   },
   "wohnenMitKind": {

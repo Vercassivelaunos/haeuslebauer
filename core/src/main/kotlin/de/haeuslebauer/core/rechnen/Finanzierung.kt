@@ -4,6 +4,7 @@ import de.haeuslebauer.core.modell.Annahmen
 import de.haeuslebauer.core.modell.Foerderprogramm
 import de.haeuslebauer.core.modell.Haushalt
 import de.haeuslebauer.core.modell.Objekt
+import de.haeuslebauer.core.modell.Rangfolge
 import de.haeuslebauer.core.referenz.KreditVariante
 import de.haeuslebauer.core.referenz.Referenz
 import kotlin.math.ceil
@@ -48,6 +49,7 @@ class FinanzierungsAufbau(
         programme: Set<Foerderprogramm>,
         hoechstbetraege: Map<Foerderprogramm, Double>,
         bausparGuthaben: Double,
+        rang: Rangfolge? = null,
     ): Finanzierung {
         val darlehen = mutableListOf<Darlehen>()
         val hinweise = mutableListOf<String>()
@@ -110,16 +112,38 @@ class FinanzierungsAufbau(
             }
         }
 
-        // Bankdarlehen: Zins hängt vom Beleihungsauslauf aller Darlehen ab.
         val objektwert = kosten.kaufpreis + kosten.sanierung
         val beleihung = if (objektwert > 0) (kosten.summe - eigenkapital).coerceAtLeast(0.0) / objektwert else 0.0
-        if (rest > 0.5) {
-            val zins = bankzins(annahmen.bankZinsbindungJahre, beleihung) + annahmen.zinsAufschlag
+        if (rest > 0.5 && rang == Rangfolge.LBANK_ERGAENZUNG) {
+            // Restfinanzierung über die L-Bank selbst, erstrangig zusammen mit dem Z15/Z20-Darlehen.
+            val e = ref.lbank.ergaenzung
+            val z = e.bindungen.minBy { kotlin.math.abs(it.jahre - annahmen.bankZinsbindungJahre) }
+            val aufschlag = (if (rest <= e.kleindarlehenBis) e.kleindarlehenAufschlag else 0.0) + annahmen.zinsAufschlag
+            darlehen += annuitaetendarlehen(
+                name = "L-Bank Ergänzungsfinanzierung", programm = null, betrag = rest, sollzins = z.sollzins + aufschlag,
+                effektivzins = z.effektivzins + aufschlag, tilgung = e.tilgung, tilgungsfreiMonate = 0, bindungMonate = z.jahre * 12,
+            )
+            hinweise += "Ergänzungsfinanzierung der L-Bank mit ${z.jahre} J. Zinsbindung: nur mit Z15/Z20-Zusage und wenn die Hausbank den Rest nicht finanziert; der Zins wird am Tag der Zusage festgelegt."
+            rest = 0.0
+        } else if (rest > 0.5) {
+            // Beleihungsauslauf aus Sicht der Bank: ihr eigenes Darlehen plus alles, was vor oder neben ihr steht.
+            // KfW-Darlehen laufen über die Hausbank und zählen mit; Bauspardarlehen stehen dahinter;
+            // die L-Bank zählt nur mit, wenn sie vorgeht.
+            val lbankNachrangig = rang == Rangfolge.BANK_VOR_LBANK
+            val vorUndNeben = darlehen.filter { d ->
+                d.programm != null && !(lbankNachrangig && (d.programm == Foerderprogramm.LBANK_Z15 || d.programm == Foerderprogramm.LBANK_Z20))
+            }.sumOf { it.betrag }
+            val bankBeleihung = if (objektwert > 0) (vorUndNeben + rest) / objektwert else 0.0
+            val nachrang = rang == Rangfolge.LBANK_VOR_BANK
+            val zins = bankzins(annahmen.bankZinsbindungJahre, bankBeleihung) + annahmen.zinsAufschlag + if (nachrang) annahmen.nachrangAufschlag else 0.0
             darlehen += annuitaetendarlehen(
                 name = "Bankdarlehen", programm = null, betrag = rest, sollzins = zins, effektivzins = zins,
                 tilgung = annahmen.bankTilgung, tilgungsfreiMonate = 0, bindungMonate = annahmen.bankZinsbindungJahre * 12,
             )
-            hinweise += "Bankzins ${"%.2f".format(java.util.Locale.GERMANY, zins * 100)} % bei ${(beleihung * 100).toInt()} % Beleihung (Effektivzins als Näherung für den Sollzins)."
+            hinweise += "Bankzins ${"%.2f".format(java.util.Locale.GERMANY, zins * 100)} % bei ${(bankBeleihung * 100).toInt()} % Beleihung aus Sicht der Bank" +
+                (if (nachrang) ", inkl. ${"%.2f".format(java.util.Locale.GERMANY, annahmen.nachrangAufschlag * 100)} PP Aufschlag für den Nachrang hinter der L-Bank" else "") +
+                " (Effektivzins als Näherung für den Sollzins)."
+            if (nachrang) hinweise += "Nicht jede Bank finanziert nachrangig hinter der L-Bank; vorher anfragen."
             rest = 0.0
         }
         return Finanzierung(programme, kosten, eigenkapital, darlehen, beleihung, hinweise)

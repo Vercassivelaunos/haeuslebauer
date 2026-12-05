@@ -129,6 +129,17 @@ data class Kontostand(
 @Serializable
 enum class BankVariante { VERMITTLER, VORSICHTIG, EINKOMMENSABHAENGIG }
 
+/** Rangfolge im Grundbuch bei L-Bank-Förderung (Z15/Z20). */
+@Serializable
+enum class Rangfolge(val anzeige: String) {
+    /** L-Bank erstrangig (15 % Eigenkapital), Bankdarlehen nachrangig mit Zinsaufschlag. */
+    LBANK_VOR_BANK("L-Bank erstrangig, Bank nachrangig"),
+    /** L-Bank erstrangig, Rest über die Ergänzungsfinanzierung der L-Bank statt über eine Bank. */
+    LBANK_ERGAENZUNG("L-Bank erstrangig mit Ergänzungsfinanzierung"),
+    /** Bank erstrangig, L-Bank nachrangig; verlangt 25 % Eigenkapital. */
+    BANK_VOR_LBANK("Bank erstrangig, L-Bank nachrangig"),
+}
+
 @Serializable
 enum class Optimierung { MIN_EIGENKAPITAL, MIN_ZINSKOSTEN }
 
@@ -176,4 +187,8 @@ data class Annahmen(
     val kaufpreisFaktor: Double = 1.0,
     val renditeFaktor: Double = 1.0,
     val kirchensteuer: Double = 0.0,
+    /** Zinsaufschlag auf ein Bankdarlehen hinter der L-Bank (Quellen: 0,3–0,9 PP). */
+    val nachrangAufschlag: Double = 0.006,
+    /** Ergänzungsfinanzierung der L-Bank als Alternative zum nachrangigen Bankdarlehen rechnen. */
+    val lbankErgaenzungNutzen: Boolean = true,
 )

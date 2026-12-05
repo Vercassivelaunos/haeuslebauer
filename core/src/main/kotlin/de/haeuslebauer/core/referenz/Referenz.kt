@@ -51,7 +51,12 @@ data class Bauzinsen(
     val beleihungsStufen: List<Double>,
     val zinsbindungen: List<ZinsbindungZeile>,
     val quellen: List<String>,
+    val nachrang: Nachrang,
 )
+
+/** Spanne des Zinsaufschlags für ein nur nachrangig besichertes Bankdarlehen. */
+@Serializable
+data class Nachrang(val hinweis: String = "", val aufschlagVon: Double, val aufschlagBis: Double, val quellen: List<String>)
 
 @Serializable
 data class ZinsbindungZeile(val jahre: Int, val effektivzins: List<Double>)
@@ -166,6 +171,7 @@ data class KreditVariante(
 data class LBank(
     val z15: Z15,
     val z20: Z20,
+    val ergaenzung: Ergaenzung,
     val wohnenMitKind: WohnenMitKind,
     val belastung: LBankBelastung,
 )
@@ -182,7 +188,10 @@ data class Z15(
     val hoechstbetragJeWeiteresKind: Double,
     val einkommensgrenzeBis2Personen: Double,
     val einkommensgrenzeJeWeiterePerson: Double,
+    /** Mindesteigenkapital bei erstrangiger L-Bank-Grundschuld. */
     val eigenkapitalMinAnteil: Double,
+    /** Ab diesem Eigenkapital geht die L-Bank in den zweiten Rang, die Hausbank in den ersten. */
+    val eigenkapitalMinAnteilNachrang: Double,
     val echtesEigenkapitalMinAnteil: Double,
     val vermoegenMaxAnteil: Double,
     val wohnflaecheMin4Personen: Double,
@@ -200,6 +209,20 @@ data class Z20(
     val tilgungszuschuss: Double,
     val quellen: List<String>,
 )
+
+/** Ergänzungsfinanzierung der L-Bank (erstrangig, nur zusammen mit Z15/Z20). */
+@Serializable
+data class Ergaenzung(
+    val hinweis: String = "",
+    val tilgung: Double,
+    val kleindarlehenBis: Double,
+    val kleindarlehenAufschlag: Double,
+    val bindungen: List<ErgaenzungZins>,
+    val quellen: List<String>,
+)
+
+@Serializable
+data class ErgaenzungZins(val jahre: Int, val sollzins: Double, val effektivzins: Double)
 
 @Serializable
 data class WohnenMitKind(

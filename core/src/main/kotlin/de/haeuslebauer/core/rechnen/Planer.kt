@@ -7,6 +7,7 @@ import de.haeuslebauer.core.modell.Konto
 import de.haeuslebauer.core.modell.Kontotyp
 import de.haeuslebauer.core.modell.Objekt
 import de.haeuslebauer.core.modell.Optimierung
+import de.haeuslebauer.core.modell.Rangfolge
 import de.haeuslebauer.core.referenz.Referenz
 import java.time.LocalDate
 import java.time.YearMonth
@@ -29,6 +30,8 @@ data class Variante(
     val zinskosten: Double = 0.0,
     /** Warum weniger Eigenkapital nicht reicht (Gründe der Prüfung knapp unterhalb des Ergebnisses). */
     val engpass: List<String> = emptyList(),
+    /** Rangfolge im Grundbuch, nur bei L-Bank-Förderung. */
+    val rang: Rangfolge? = null,
 ) {
     /** Insgesamt anzusparender Betrag. */
     val benoetigt: Double get() = eigenkapital + ueberbrueckung
@@ -80,14 +83,16 @@ class Planer(
         val kosten = Kosten.berechne(objekt, ref, annahmen.kaufpreisFaktor)
         val foerderung = pruefung.alle(objekt, kaufmonat, vermoegen?.brutto)
         val bauspar = vermoegen?.wertVon(Kontotyp.BAUSPAR) ?: 0.0
-        val varianten = kombinationen(foerderung).map { (programme, vorbehalt) ->
-            minimalesEigenkapital(objekt, kosten, kaufmonat, programme, foerderung, bauspar).copy(unterVorbehalt = vorbehalt)
-        }
+        val varianten = kombinationen(foerderung).map { k ->
+            minimalesEigenkapital(objekt, kosten, kaufmonat, k.programme, foerderung, bauspar, k.rang).copy(unterVorbehalt = k.vorbehalt)
+        }.filter(::rangSinnvoll)
         return Auswertung(kaufmonat, kosten, foerderung, varianten, annahmen.optimierung)
     }
 
-    /** Alle sinnvollen Programmkombinationen; Wert = unter Vorbehalt. */
-    fun kombinationen(f: Map<Foerderprogramm, Foerderergebnis>): List<Pair<Set<Foerderprogramm>, Boolean>> {
+    data class Kombination(val programme: Set<Foerderprogramm>, val vorbehalt: Boolean, val rang: Rangfolge?)
+
+    /** Alle sinnvollen Programmkombinationen; mit L-Bank je Rangfolge im Grundbuch eine eigene Kombination. */
+    fun kombinationen(f: Map<Foerderprogramm, Foerderergebnis>): List<Kombination> {
         fun moeglich(p: Foerderprogramm) = f[p]?.status != Pruefstatus.NICHT_ZULAESSIG
         fun unklar(p: Foerderprogramm) = f[p]?.status == Pruefstatus.UNKLAR
 
@@ -101,7 +106,26 @@ class Planer(
         }
         return kfw.flatMap { k -> lbank.map { l -> (setOfNotNull(k, l) + extras) } }
             .distinct()
-            .map { set -> set to set.any(::unklar) }
+            .flatMap { set ->
+                val raenge: List<Rangfolge?> = if (set.any { it == Foerderprogramm.LBANK_Z15 || it == Foerderprogramm.LBANK_Z20 }) {
+                    listOfNotNull(Rangfolge.LBANK_VOR_BANK, Rangfolge.LBANK_ERGAENZUNG.takeIf { annahmen.lbankErgaenzungNutzen }, Rangfolge.BANK_VOR_LBANK)
+                } else listOf(null)
+                raenge.map { Kombination(set, set.any(::unklar), it) }
+            }
+    }
+
+    /**
+     * Eine Rangfolge ist nur sinnvoll, wenn es das Darlehen gibt, um das es geht: „Bank erstrangig“ braucht ein
+     * Darlehen der Hausbank (Bank oder KfW), „Ergänzungsfinanzierung“ braucht eine Ergänzungsfinanzierung.
+     * Sonst wäre die Variante nur eine teurere Kopie von „L-Bank erstrangig“.
+     */
+    private fun rangSinnvoll(v: Variante): Boolean {
+        val d = v.finanzierung?.darlehen ?: return true
+        return when (v.rang) {
+            Rangfolge.BANK_VOR_LBANK -> d.any { it.name == "Bankdarlehen" || it.programm in setOf(Foerderprogramm.KFW_300, Foerderprogramm.KFW_308, Foerderprogramm.KFW_297, Foerderprogramm.KFW_124) }
+            Rangfolge.LBANK_ERGAENZUNG -> d.any { it.name == "L-Bank Ergänzungsfinanzierung" }
+            else -> true
+        }
     }
 
     /** Monate ab Kauf bis zur letzten bekannten Einkommensänderung, begrenzt auf [Annahmen.ueberbrueckungMaxMonate]. */
@@ -116,17 +140,18 @@ class Planer(
 
     private fun pruefe(
         objekt: Objekt, kosten: Gesamtkosten, kaufmonat: YearMonth, ek: Double,
-        programme: Set<Foerderprogramm>, f: Map<Foerderprogramm, Foerderergebnis>, bauspar: Double,
+        programme: Set<Foerderprogramm>, f: Map<Foerderprogramm, Foerderergebnis>, bauspar: Double, rang: Rangfolge?,
     ): Pruefung {
         val hoechst = f.mapValues { it.value.hoechstbetrag }
-        val fin = aufbau.baue(objekt, kosten, ek, programme, hoechst, bauspar)
+        val fin = aufbau.baue(objekt, kosten, ek, programme, hoechst, bauspar, rang)
         val gruende = mutableListOf<String>()
         if (annahmen.nebenkostenAusEigenkapital && ek < kosten.nebenkosten - 0.5)
             gruende += "Kaufnebenkosten (${eur(kosten.nebenkosten)}) müssen aus Eigenkapital kommen."
         val lbank = programme.any { it == Foerderprogramm.LBANK_Z15 || it == Foerderprogramm.LBANK_Z20 }
         if (lbank) {
-            val min = ref.lbank.z15.eigenkapitalMinAnteil * kosten.summe
-            if (ek < min - 0.5) gruende += "L-Bank verlangt mindestens ${(ref.lbank.z15.eigenkapitalMinAnteil * 100).toInt()} % Eigenkapital (${eur(min)})."
+            val anteil = if (rang == Rangfolge.BANK_VOR_LBANK) ref.lbank.z15.eigenkapitalMinAnteilNachrang else ref.lbank.z15.eigenkapitalMinAnteil
+            val min = anteil * kosten.summe
+            if (ek < min - 0.5) gruende += "L-Bank verlangt ${if (rang == Rangfolge.BANK_VOR_LBANK) "im zweiten Rang" else "im ersten Rang"} mindestens ${(anteil * 100).toInt()} % Eigenkapital (${eur(min)})."
         }
         if (fin.beleihung > annahmen.maxBeleihung + 1e-9)
             gruende += "Beleihung ${(fin.beleihung * 100).toInt()} % über dem Maximum von ${(annahmen.maxBeleihung * 100).toInt()} %."
@@ -154,34 +179,34 @@ class Planer(
     /** Kleinstes Eigenkapital (auf 100 € gerundet), bei dem die Kombination machbar ist. */
     fun minimalesEigenkapital(
         objekt: Objekt, kosten: Gesamtkosten, kaufmonat: YearMonth,
-        programme: Set<Foerderprogramm>, f: Map<Foerderprogramm, Foerderergebnis>, bauspar: Double,
+        programme: Set<Foerderprogramm>, f: Map<Foerderprogramm, Foerderergebnis>, bauspar: Double, rang: Rangfolge? = null,
     ): Variante {
         val obergrenze = kosten.summe
-        val maxPruefung = pruefe(objekt, kosten, kaufmonat, obergrenze, programme, f, bauspar)
+        val maxPruefung = pruefe(objekt, kosten, kaufmonat, obergrenze, programme, f, bauspar, rang)
         // Förderprogramme brauchen ein Darlehen; ganz ohne Darlehen ist eine Kombination mit Förderung sinnlos.
         if (!maxPruefung.ok) {
-            return Variante(programme, false, false, obergrenze, 0.0, maxPruefung.finanzierung, maxPruefung.trag, maxPruefung.gruende)
+            return Variante(programme, false, false, obergrenze, 0.0, maxPruefung.finanzierung, maxPruefung.trag, maxPruefung.gruende, rang = rang)
         }
         var lo = 0.0
         var hi = obergrenze
         var bester = maxPruefung
-        if (pruefe(objekt, kosten, kaufmonat, 0.0, programme, f, bauspar).let { if (it.ok) { bester = it; true } else false }) {
+        if (pruefe(objekt, kosten, kaufmonat, 0.0, programme, f, bauspar, rang).let { if (it.ok) { bester = it; true } else false }) {
             hi = 0.0
         } else {
             while (hi - lo > 50) {
                 val mid = (lo + hi) / 2
-                val p = pruefe(objekt, kosten, kaufmonat, mid, programme, f, bauspar)
+                val p = pruefe(objekt, kosten, kaufmonat, mid, programme, f, bauspar, rang)
                 if (p.ok) { hi = mid; bester = p } else lo = mid
             }
         }
         val ek = ceil(hi / 100) * 100
-        val p = pruefe(objekt, kosten, kaufmonat, ek, programme, f, bauspar).takeIf { it.ok } ?: bester
+        val p = pruefe(objekt, kosten, kaufmonat, ek, programme, f, bauspar, rang).takeIf { it.ok } ?: bester
         val ueber = p.trag?.ueberbrueckungsbedarf ?: 0.0
         val foerderOhneDarlehen = programme.filter { prog -> p.finanzierung.darlehen.none { it.programm == prog } }
         val gruende = foerderOhneDarlehen.map { "${it.anzeige} wird bei diesem Eigenkapital nicht gebraucht." }
         val zinsen = p.finanzierung.zinskosten(annahmen.zinskostenJahre * 12, annahmen.anschlusszins)
-        val engpass = if (ek > 0) pruefe(objekt, kosten, kaufmonat, ek - 100, programme, f, bauspar).gruende else emptyList()
-        return Variante(programme, false, true, p.finanzierung.eigenkapital, ceil(ueber / 100) * 100, p.finanzierung, p.trag, gruende, zinsen, engpass)
+        val engpass = if (ek > 0) pruefe(objekt, kosten, kaufmonat, ek - 100, programme, f, bauspar, rang).gruende else emptyList()
+        return Variante(programme, false, true, p.finanzierung.eigenkapital, ceil(ueber / 100) * 100, p.finanzierung, p.trag, gruende, zinsen, engpass, rang)
     }
 }
 

@@ -70,6 +70,11 @@ fun EinstellungenScreen(vm: AppViewModel) {
                 val v = kfwVarianten[i]
                 "${v.laufzeitJahre} J. Laufzeit, ${v.bindungJahre} J. Bindung, ${Zahlen.prozent(v.sollzins)}"
             }) { i -> setze { it.copy(kfwVariante = i) } }
+            val n = ref.bauzinsen.nachrang
+            ProzentFeld("Zinsaufschlag Bank hinter der L-Bank", a.nachrangAufschlag, { v -> setze { it.copy(nachrangAufschlag = v) } },
+                hinweis = "Wenn die L-Bank den ersten Rang hat (15 % Eigenkapital). Quellen: ${Zahlen.prozent(n.aufschlagVon)} bis ${Zahlen.prozent(n.aufschlagBis)}. Ab 25 % Eigenkapital kann die Bank in den ersten Rang.")
+            SchalterZeile("Ergänzungsfinanzierung der L-Bank rechnen", a.lbankErgaenzungNutzen, { v -> setze { it.copy(lbankErgaenzungNutzen = v) } },
+                hinweis = "Rest über die L-Bank statt über eine Bank; nur wenn die Hausbank ablehnt.")
             SchalterZeile("KfW 124 einbeziehen", a.kfw124Nutzen, { v -> setze { it.copy(kfw124Nutzen = v) } })
             SchalterZeile("L-Bank „Wohnen mit Kind“ einbeziehen", a.wohnenMitKindNutzen, { v -> setze { it.copy(wohnenMitKindNutzen = v) } })
             SchalterZeile("L-Bank: Einkommen nach Elternzeit anrechnen", a.lbankRueckkehrAnrechnen, { v -> setze { it.copy(lbankRueckkehrAnrechnen = v) } },

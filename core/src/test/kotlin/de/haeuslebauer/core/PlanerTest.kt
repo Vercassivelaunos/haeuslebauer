@@ -5,6 +5,7 @@ import de.haeuslebauer.core.modell.EinkommensPhase
 import de.haeuslebauer.core.modell.Foerderprogramm
 import de.haeuslebauer.core.modell.Optimierung
 import de.haeuslebauer.core.modell.Person
+import de.haeuslebauer.core.modell.Rangfolge
 import de.haeuslebauer.core.modell.Konto
 import de.haeuslebauer.core.modell.Kontostand
 import de.haeuslebauer.core.modell.Kontotyp
@@ -36,7 +37,7 @@ class PlanerTest {
         a.varianten.filter { it.machbar }.forEach { v ->
             assertTrue(v.eigenkapital >= kosten.nebenkosten - 0.5, "Nebenkosten nicht gedeckt: $v")
             if (v.eigenkapital >= 100) {
-                val weniger = planer.minimalesEigenkapital(Beispiel.bestand, kosten, kauf, v.programme, a.foerderung, 0.0)
+                val weniger = planer.minimalesEigenkapital(Beispiel.bestand, kosten, kauf, v.programme, a.foerderung, 0.0, v.rang)
                 assertEquals(v.eigenkapital, weniger.eigenkapital, 1e-6, "Suche nicht reproduzierbar")
             }
         }
@@ -163,5 +164,42 @@ class PlanerTest {
         val v = a.waehle(0.0)!!
         assertTrue(v.finanzierung!!.darlehen.isEmpty())
         assertTrue(v.engpass.any { "nichts für eine Kreditrate" in it }, v.engpass.toString())
+    }
+
+    @Test
+    fun `Rangfolge bei L-Bank`() {
+        val kauf = YearMonth.of(2027, 3)
+        val a = Planer(Beispiel.haushalt(), ref, annahmen).werte(Beispiel.bestand, kauf, vermoegen = null)
+        val kosten = Kosten.berechne(Beispiel.bestand, ref)
+        val z15 = a.varianten.filter { it.programme == setOf(Foerderprogramm.LBANK_Z15) && it.machbar }
+        assertEquals(setOf(Rangfolge.LBANK_VOR_BANK, Rangfolge.LBANK_ERGAENZUNG, Rangfolge.BANK_VOR_LBANK), z15.map { it.rang }.toSet())
+        val vor = z15.single { it.rang == Rangfolge.LBANK_VOR_BANK }
+        val nach = z15.single { it.rang == Rangfolge.BANK_VOR_LBANK }
+        val erg = z15.single { it.rang == Rangfolge.LBANK_ERGAENZUNG }
+        // 15 % im ersten Rang, 25 % wenn die Bank vorgeht
+        assertTrue(vor.eigenkapital >= 0.15 * kosten.summe - 1 && vor.eigenkapital < 0.25 * kosten.summe)
+        assertTrue(nach.eigenkapital >= 0.25 * kosten.summe - 1)
+        // Bank hinter der L-Bank zahlt den Aufschlag
+        val bankVor = vor.finanzierung!!.darlehen.single { it.name == "Bankdarlehen" }
+        val aufbau = de.haeuslebauer.core.rechnen.FinanzierungsAufbau(Beispiel.haushalt(), ref, annahmen)
+        val obj = kosten.kaufpreis + kosten.sanierung
+        val ohneAufschlag = aufbau.bankzins(annahmen.bankZinsbindungJahre, (kosten.summe - vor.eigenkapital) / obj)
+        assertEquals(ohneAufschlag + annahmen.nachrangAufschlag, bankVor.sollzins, 1e-9)
+        // Ergänzungsfinanzierung statt Bank
+        val e = erg.finanzierung!!.darlehen.single { it.name == "L-Bank Ergänzungsfinanzierung" }
+        assertEquals(0.0455, e.sollzins, 1e-9)
+        assertTrue(erg.finanzierung!!.darlehen.none { it.name == "Bankdarlehen" })
+    }
+
+    @Test
+    fun `Bank im ersten Rang rechnet die L-Bank nicht in ihren Beleihungsauslauf`() {
+        val kosten = Kosten.berechne(Beispiel.bestand, ref)
+        val aufbau = de.haeuslebauer.core.rechnen.FinanzierungsAufbau(Beispiel.haushalt(), ref, annahmen)
+        val ek = 0.25 * kosten.summe
+        val hoechst = mapOf(Foerderprogramm.LBANK_Z15 to 344_500.0)
+        val f = aufbau.baue(Beispiel.bestand, kosten, ek, setOf(Foerderprogramm.LBANK_Z15), hoechst, 0.0, Rangfolge.BANK_VOR_LBANK)
+        val bank = f.darlehen.single { it.name == "Bankdarlehen" }
+        val obj = kosten.kaufpreis + kosten.sanierung
+        assertEquals(aufbau.bankzins(annahmen.bankZinsbindungJahre, bank.betrag / obj), bank.sollzins, 1e-9)
     }
 }

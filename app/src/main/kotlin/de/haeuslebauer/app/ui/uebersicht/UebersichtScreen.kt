@@ -186,7 +186,8 @@ private fun Ergebnis(vm: AppViewModel, u: Uebersicht, optimierung: Optimierung) 
 }
 
 private fun programmText(v: Variante) =
-    if (v.programme.isEmpty()) "Ohne Förderung" else v.programme.joinToString(" + ") { it.anzeige }
+    (if (v.programme.isEmpty()) "Ohne Förderung" else v.programme.joinToString(" + ") { it.anzeige }) +
+        (v.rang?.let { " · ${it.anzeige}" } ?: "")
 
 @Composable
 private fun VarianteKarte(v: Variante, titel: String, untertitel: String) {
